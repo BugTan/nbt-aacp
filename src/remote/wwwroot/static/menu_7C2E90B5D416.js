@@ -17,7 +17,7 @@ function Menu_Text(row) {
     const chosen = rows.filter((r) => r.tagName == "radiobutton" && Menu_Value(r) == 1).map((r) => r.getAttribute("text"));
     if (chosen.length) return text.slice(0, at + 2) + chosen[0];
     if (!rows.some((r) => r.tagName == "checkbox")) return text;
-    return text.slice(0, at + 2) + (rows.filter((r) => r.tagName == "checkbox" && Menu_Value(r) == 1).map((r) => r.getAttribute("text").split(" ")[0]).join(", ") || "None");
+    return text.slice(0, at + 2) + (rows.filter((r) => r.tagName == "checkbox" && Menu_Value(r) == 1).map((r) => r.getAttribute("text").split(" ")[0]).join(", ") || "[[None]]");
 }
 async function Menu_Send(action, value, live) {
     const error = document.getElementById("menuError");
