@@ -207,7 +207,7 @@ Options marked **\*** only take effect after the NBT reboots (**Advanced** > **R
 |---|---|---|
 | Open when connected | When it opens by itself: never, for the first phone after the car starts (At startup), or every time a phone connects (Always). | At startup |
 | Forward to CarPlay / Android Auto | While a phone is connected, <kbd>MEDIA</kbd>, <kbd>TEL</kbd> or <kbd>NAV</kbd> open the phone's music, phone or navigation app instead of iDrive's. <kbd>TEL</kbd> only when no phone is connected to iDrive over Bluetooth. | None |
-| Color scheme | Light or dark maps. Automatic follows the headlights. | Automatic |
+| Color scheme | Light or dark maps. Automatic (Low Beam) follows the headlights. Automatic (Parking Light) \* is dark already with the parking lights, for cars that report the headlights as off until the low beam is on; a change to it applies from the next start (the star), a change away from it, and back while it was the choice at this start, applies at once (the rule was car-tested on one F10 as an earlier checkbox of its own; this option is host-tested only). | Automatic (Low Beam) |
 | Trip / Vehicle overlay position | Which side the trip box sits on. | Right |
 | Audio gain | Makes the phone's music and navigation louder or quieter than other sources, −24 to +24 dB. You hear it as you turn the controller. Calls aren't affected. | 0 dB |
 | Show navigation arrows in cluster / Head-Up Display | Turn arrows, distance and street from the phone's navigation in the instrument cluster and the head-up display ([docs/CLUSTER-GUIDANCE.md](docs/CLUSTER-GUIDANCE.md)). Off: nothing from the phone there. The options below need it. | On |

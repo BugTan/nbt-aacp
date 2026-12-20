@@ -88,9 +88,6 @@ GERMAN = {
     93: 'Fahrerseite: Automatisch',
     94: 'Fahrerseite: Links',
     95: 'Fahrerseite: Rechts',
-    96: 'Farbschema: Automatisch',
-    97: 'Farbschema: Tag',
-    98: 'Farbschema: Nacht',
     102: 'Sprachtaste halten fuer Siri / Android-Assistent',
     105: 'Bei Verbindung oeffnen',
     107: 'Fahrerseite',
@@ -145,6 +142,12 @@ GERMAN = {
     214: 'Lautstaerkeanzeige: Aus',
     215: 'Lautstaerkeanzeige',
     216: 'Lautstaerkeaenderungen in CarPlay / Android Auto anzeigen',
+    # Color scheme (Features, page 49): the row by the choice, four options since 2026-12-19 (96..98 until then;
+    # aa_entry_plugin.cpp kChoices)
+    217: 'Farbschema: Automatisch (Abblendlicht)',
+    218: 'Farbschema: Automatisch (Standlicht) *',
+    219: 'Farbschema: Tag',
+    220: 'Farbschema: Nacht',
 }
 ENGLISH = {
     1: 'CarPlay / Android Auto',
@@ -219,9 +222,6 @@ ENGLISH = {
     93: 'Driver side: Automatic',
     94: 'Driver side: Left',
     95: 'Driver side: Right',
-    96: 'Color scheme: Automatic',
-    97: 'Color scheme: Day',
-    98: 'Color scheme: Night',
     102: 'Hold voice button for Siri / Android assistant',
     105: 'Open when connected',
     107: 'Driver side',
@@ -273,6 +273,11 @@ ENGLISH = {
     214: 'Volume display: Off',
     215: 'Volume display',
     216: 'Show volume changes in CarPlay / Android Auto',
+    # Color scheme (Features, page 49): see the German texts above
+    217: 'Color scheme: Automatic (Low Beam)',
+    218: 'Color scheme: Automatic (Parking Light) *',
+    219: 'Color scheme: Day',
+    220: 'Color scheme: Night',
 }
 # The forwarded buttons' row in Advanced (user 2026-12-06; renamed 2026-12-08): 113 + mask, mask 1 MEDIA, 2 TEL,
 # 4 NAV (aa_entry_plugin.cpp kTxtRedirectFirst); its page's header on two grey lines, 121 and 122

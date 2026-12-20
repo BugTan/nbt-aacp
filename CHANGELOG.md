@@ -245,6 +245,9 @@ switched on.
 
 - Settings are on three pages: Features, Compatibility, Advanced. Options marked `*` apply after a reboot.
 - Compatibility > "Enable MINI screen" draws 1200x480 in the middle of the display.
+- Features > Color scheme has two automatic options: Automatic (Low Beam), the default and as before, and Automatic
+  (Parking Light) `*`, dark maps already with the parking lights: the rule car on one F10 (as a checkbox of its
+  own), the option host.
 
 **Logs and installer**
 
@@ -261,6 +264,15 @@ switched on.
 
 ### The changes one by one, newest first
 
+- **Color scheme: Automatic (Parking Light) `*` (host; the rule car-tested on one F10):** some cars keep CDS
+  `controls.headlights` 0 with the parking lights on, so the phone's map stayed light at dusk next to iDrive's dark
+  one. Features > Color scheme gets a second automatic option (`color-scheme` = `auto-parking`); Automatic is now
+  "Automatic (Low Beam)", the default, unchanged. With the new option chosen at the plug-in's start it also
+  subscribes `controls.lights` and counts its `parking` value as the headlights in `/fs/ram3/nbt-aa-headlights`
+  (`night_lights.hpp`), so the file's readers follow it as they are; a forced Day / Night still wins. A change to it
+  applies from the next start; a change away from it, and back while it was the choice at this start, applies at
+  once. With any other choice nothing new is subscribed or written. Radiobuttons, actions and models 2030..2041,
+  texts 217..220 (978..986 and 96..98 freed). Test `test_night_lights_host.cpp`.
 - **BMW's own drawing again on the 6WB and its HUD, own arrows as a setting (simulated):** on a 6WB a plain turn
   keeps the far view (`viewOf`'s `bigTurn` is `g_6wa`) and the destination is BMW's (`ownShape`: the chequered flag
   only on a 6WA), so with BMW's files the 6WB and its HUD send what the driven 12-17 build sent. A 6WA keeps all of
