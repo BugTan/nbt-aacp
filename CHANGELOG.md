@@ -74,6 +74,9 @@ switched on.
   colour and our lines get their own colour; and the cluster keeps the colour a part had when it was drawn, so
   everything is drawn again when day / night or the drive mode changes: simulated. Whether the head unit tells the
   plug-in the drive mode is not known yet (`/fs/ram3/nbt-aa-drivemode` shows it).
+- 6WB HUD by day: the lane row's dividers were orange beside a white arrow and lane (BMW's lane grey is orange
+  in the HUD's own colour table, day and night). They now take the arrow's colour, white by day and orange at
+  night, as on the cluster: simulated.
 - The speed sign is drawn last, over everything, with a 3.5 px black outline, the alert first (under the sign's edge
   where they meet, as BMW's own signs); sharp turns' near views at 95 %: host.
 - The lane row in a plain 6WA's wide area ends at x 196, where BMW's bar starts; 7 or 8 lanes made smaller to fit: host.
