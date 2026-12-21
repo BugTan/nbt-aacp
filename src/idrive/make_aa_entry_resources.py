@@ -113,7 +113,7 @@ GERMAN = {
     222: 'Ton',
     223: 'Anzeige',
     224: 'Tasten',
-    # where the phone map's speed limit shows (Features, 2026-12-15): the row by the choice (aa_entry_plugin.cpp
+    # where the phone map's speed limit shows (Navigation, 2026-12-15): the row by the choice (aa_entry_plugin.cpp
     # kChoices), its page's title and grey question
     198: 'Tempolimit der Handykarte: Aus',
     199: 'Tempolimit der Handykarte: Kombi und HUD',
@@ -272,7 +272,7 @@ ENGLISH = {
     204: 'Dead reckoning',
     205: 'Reset dead reckoning learning',
     206: 'Reset dead reckoning learning?',
-    # HUD top line (Features, page 63, live)
+    # HUD top line (Navigation, page 63, live)
     207: '6WA HUD top line: Street name',
     208: '6WA HUD top line: ETA + distance',
     209: '6WA HUD top line: ETA + time',

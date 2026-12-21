@@ -178,7 +178,7 @@ unsigned holdText(unsigned text) {
 //       Open when connected: Never / At startup / Always (selection page 46, open-on-connect "never" / "always"; at
 //       startup = no file, nbt_knob), [x] Resume playback when connected (no resume-off, nbt_knob: our source and play at
 //       each session start), [x] Hold voice button
-//       for Siri / Android assistant (no voice-off, nbt_knob), Audio gain: -24 .. +24 dB (a gauge since 2026-12-08,
+//       for Siri / Assistant (no voice-off, nbt_knob), Audio gain: -24 .. +24 dB (a gauge since 2026-12-08,
 //       see kGain; audio-gain in dB; 0 = no file; live preview on scroll via changeAction 1111), Volume display: BMW / Compact / Off (page 64, 2026-12-19; a checkbox until then: decoder.volpill, PR 148's top pill, or decoder.novolume),
 //       Driver side: Automatic / Left / Right (page 48, drive-side "left" / "right", native_service), Color scheme:
 //       Automatic (Low Beam) / Automatic (Parking Light) * / Day / Night (page 49, color-scheme "auto-parking" / "day" /
@@ -188,15 +188,15 @@ unsigned holdText(unsigned text) {
 //       Trip / Vehicle overlay position: Right / Left (page 51,
 //       decoder.altoverlay "left": nbt_decoder's trip box on that side, clear of the phone's navigation bar; a checkbox
 //       until 2026-12-06), Audio source *: F3 (Online Entertainment) / F6 (page 57, audio-source "f6", native_service;
-//       2026-12-13, see kAudioSourceChoice), [ ] Always mute audio when announcing navigation (prompts-mute: prompts always go over b8,
-//       muting CarPlay / Android Auto music instead of mixing and ducking it), [x] Show navigation arrows in cluster / Head-Up Display
+//       2026-12-13, see kAudioSourceChoice), [ ] Mute music during navigation prompts (prompts-mute: prompts always go over b8,
+//       muting CarPlay / Android Auto music instead of mixing and ducking it), [x] Navigation arrows in cluster / HUD
 //       (no cluster-nav-off: nbt_cluster draws nothing while it is there, and the Waze reader stops; user 2026-12-14),
-//       [ ] Show Waze arrows from the CarPlay picture (decoder.screennav: nbt_carplay reads Waze's turn card off the
+//       [ ] Waze arrows from the CarPlay picture (decoder.screennav: nbt_carplay reads Waze's turn card off the
 //       iPhone's second screen for the cluster, from the next connection, cp_alt.c; greyed out while the arrows are
 //       off; user 2026-12-14), [ ] 6WA: alternative layout
 //       (some F10/F11/F15) * (cluster-f15-hud: boot.sh starts nbt_cluster with --f15-hud, which on a 6WA draws where BMW's own
 //       navigation does on some F10 / F11 / F15 6WAs, PR 10, discussions 40 / 56; greyed out while the arrows are off;
-//       2026-12-14), [ ] Show lane arrows in 6WA cluster / Head-Up Display (hud-lanes: nbt_cluster, live, draws the
+//       2026-12-14), [ ] 6WA: show lane arrows (hud-lanes: nbt_cluster, live, draws the
 //       lane row under a 6WA's arrow, Rainer Tok's; greyed out while the arrows are off; 2026-12-14), [ ] Prefer street
 //       names to road numbers (nav-street-name: the Android Auto session appends a step's cue to its road and
 //       nbt_cluster shows its street name over a road number, live, Rainer Tok's; greyed out while the arrows are
@@ -206,38 +206,38 @@ unsigned holdText(unsigned text) {
 //       with the Waze arrows (Waze's only: none for Apple Maps or Google Maps, owner 2026-12-15) while the file is
 //       there, and nbt_cluster shows them where its word says while Waze is guided, live, Rainer Tok's; greyed out while
 //       the arrows or the Waze arrows are off; 2026-12-14),
-//       [ ] Show navigation in the 6WB Head-Up Display * (hud.on:
+//       [ ] 6WB: navigation in the HUD * (hud.on:
 //       nbt_cluster sends the guidance to the 6WB's HUD terminal 82/02 as well, superfun2k26's mirror; an empty file is
 //       the mirror's defaults, a line already in it is kept; nothing on a 6WA; greyed out while the arrows are off),
-//       [ ] Own navigation arrows instead of BMW's * (nav-own-arrows: nbt_cluster leaves BMW's shapes unread and draws
+//       [ ] Own arrows instead of BMW's * (nav-own-arrows: nbt_cluster leaves BMW's shapes unread and draws
 //       its own, as without them; greyed out while the arrows are off; owner 2026-12-21),
-//       [ ] Use the car's GPS in CarPlay / Android Auto * (car-gps-on: the car's position goes to the phone, see CdsSubscribe;
+//       [ ] Car's GPS for the phone's maps * (car-gps-on: the car's position goes to the phone, see CdsSubscribe;
 //       Rainer Tok's; 2026-12-14), [x] Wireless CarPlay / Android Auto (no wifi.off, native_service, live: nbt_wifi, the
-//       USB Wi-Fi stick's or the head unit's own module's access point; owner 2026-12-17), [ ] Wireless: use the head
+//       USB Wi-Fi stick's or the head unit's own module's access point; owner 2026-12-17), [ ] Use the head
 //       unit's own Wi-Fi (wifi-onboard.on, native_service, live; it needs the car's Wi-Fi antenna, so off by default,
-//       owner 2026-12-17), [ ] Wireless: Android Auto instead of CarPlay
+//       owner 2026-12-17), [ ] Android Auto instead of CarPlay
 //       (wifi-aa, native_service: the next local wireless session; these two greyed out while wireless is off); the
 //       first two switched off also remove wifi.ap, nbt_wifi's network that a wired CarPlay session still offers the
 //       iPhone (nbt_carplay's wired_offer; nbt_wifi writes it again with its next access point),
-//       [ ] Use large Trip / Vehicle overlay (decoder.panelsize "full"),
-//       [x] Use entire display width * (no split800), [ ] Enable MINI screen (mini-screen: the phone draws
+//       [ ] Large Trip / Vehicle overlay (decoder.panelsize "full"),
+//       [x] Use the entire display width * (no split800), [ ] Enable MINI screen (mini-screen: the phone draws
 //       1200x480 in the middle, 40 px black each side, for the MINI's round display; from the next connection;
-//       boot.sh drops split800), [ ] Decode picture from device in software * (decoder.sw),
+//       boot.sh drops split800), [ ] Decode picture in software * (decoder.sw),
 //       [ ] Limit display rate to 30 FPS * (decoder.30fps: the phone is asked for 30 fps), [ ] Show frame rate overlay
-//       (decoder.showfps), [ ] Prefer rounded corners in CarPlay / Android Auto (carplay.rounded, from the next
-//       connection; it only changes CarPlay), [ ] Charge iPhone with 500 mA (if CarPlay keeps reconnecting)
+//       (decoder.showfps), [ ] Rounded corners in CarPlay (carplay.rounded, from the next
+//       connection; it only changes CarPlay), [ ] 500 mA for iPhones that keep reconnecting
 //       (carplay.500ma: the iPhone is offered 500 mA instead of 1000 from the next connection, cp_iap2.c; for cars where
-//       it leaves USB right after the offer; user 2026-12-14), [ ] Always keep telephone connected via Bluetooth * (maintain-bt-on; unticked by default since
-//       2026-12-03, user: the CarPlay-only call mode and no natp shim, from the next boot; boot.sh), Forward to
-//       CarPlay / Android Auto: MEDIA, TEL (its text by the ticks; page 50, 2026-12-06 / 2026-12-08: [ ] MEDIA opens
+//       it leaves USB right after the offer; user 2026-12-14), [ ] Keep phone connected via Bluetooth * (maintain-bt-on; unticked by default since
+//       2026-12-03, user: the CarPlay-only call mode and no natp shim, from the next boot; boot.sh), Forward buttons:
+//       None / MEDIA, TEL ... (its text by the ticks; page 50, 2026-12-06 / 2026-12-08: [ ] MEDIA opens
 //       current music app (media-to-phone), [ ] TEL opens Phone app when no telephone in iDrive (tel-to-carplay),
 //       [ ] NAV opens current navigation app (nav-to-phone): the key opens the phone's own app, nbt_knob; see redirectJump),
 //       Dead reckoning (page 61, user 2026-12-15: see kDrState; greyed out while the car's GPS is off), Logging (page 56, user 2026-12-07: see "Logging" below; the last row before the checkboxes, user 2026-12-07),
-//       [ ] Steering wheel button shows Favourites first (favourites-first:
+//       [ ] Phone key shows Favourites first (favourites-first:
 //       in the CarPlay-only call mode the PHONE key shows the iPhone's favourites first in the cluster; greyed out while
-//       Bluetooth is kept, user 2026-12-06), [ ] BMW app in ... opens button 8 (bmw-to-fav8: the car's
+//       Bluetooth is kept, user 2026-12-06), [ ] BMW app icon opens favourite 8 (bmw-to-fav8: the car's
 //       icon in CarPlay / Android Auto presses favourite 8 instead of MENU), [x] Restore audio source when disconnected
-//       (no restore-source-off), [ ] Hide CarPlay / Android Auto picture (debug) (decoder.debuginteraction:
+//       (no restore-source-off), [ ] Hide the phone's picture (debug) (decoder.debuginteraction:
 //       nbt_decoder keeps the picture hidden, so iDrive's behaviour on our pages can be watched; 2026-11-28),
 //       Android Auto DPI: 100 .. 200 (a gauge, see kDpi; interface-dpi; boot.sh's DPI = no file; a change reconnects a
 //       running Android Auto session), Reset -> page 44: Yes / No (removes every flag and selection file, then both go
@@ -909,7 +909,7 @@ template<int I> bool onTrip(void*,const bmw::BasicString<unsigned short>& v){
 }
 bool (*const kTripFns[kTrips])(void*,const bmw::BasicString<unsigned short>&)={&onTrip<0>,&onTrip<1>,&onTrip<2>,
     &onTrip<3>,&onTrip<4>,&onTrip<5>,&onTrip<6>,&onTrip<7>};
-// The car's GPS (Features "Use the car's GPS in CarPlay / Android Auto *", car-gps-on; Rainer Tok's, discussion
+// The car's GPS (Navigation "Car's GPS for the phone's maps *", car-gps-on; Rainer Tok's, discussion
 // 56, 2026-12-14): only with the flag at the subscription (3 s after create; boot.sh decides NBT_CAR_GPS=1 at the same
 // boot), CDS navigation.GPSPosition and navigation.GPSExtendedInfo, with driving.speedActual from the trip computer,
 // become one line in /fs/ram3/nbt-aa-gps at each change (gpsLine), which the Android Auto session gives the phone as the

@@ -133,7 +133,7 @@
            ticked; the Android Auto session appends the step's cue to its road and nbt_cluster shows the first part
            that is more than a road number, Rainer Tok's (discussion 56); live -->
       <raAction id="2007"/>
-      <!-- "Phone map speed limit" (Features, 2026-12-14; a checkbox until 2026-12-15): its row opens page 60, Off (the
+      <!-- "Phone map speed limit" (Navigation, 2026-12-14; a checkbox until 2026-12-15): its row opens page 60, Off (the
            default, no file) / Cluster and HUD / Cluster only / HUD only, decoder.speedlimit "both" / "cluster" / "hud";
            nbt_decoder reads the navigation app's speed limit sign and alert badge off the picture while the file is
            there and nbt_cluster shows them where its word says while a route is guided, Rainer Tok's (discussion 56);
@@ -147,11 +147,11 @@
            (empty: the mirror's defaults; a line already in it is kept); nbt_cluster sends the guidance to the 6WB's
            HUD terminal 82/02 as well (superfun2k26's mirror), on a 6WA nothing; after a reboot -->
       <raAction id="2013"/>
-      <!-- "Use the car's GPS in CarPlay / Android Auto" (Features, 2026-12-14): off by default, flag car-gps-on when
+      <!-- "Car's GPS for the phone's maps" (Navigation, 2026-12-14): off by default, flag car-gps-on when
            ticked; the plugin subscribes to the car's GPS (CDS) and the Android Auto session declares and sends the
            LOCATION sensor, Rainer Tok's (discussion 56); CarPlay offers the iPhone the position over iAP2; after a reboot -->
       <raAction id="3001"/>
-      <!-- Wireless (Features, owner 2026-12-17): "Wireless CarPlay / Android Auto" on by default, flag wifi.off when
+      <!-- Wireless (page 65, owner 2026-12-17): "Wireless CarPlay / Android Auto" on by default, flag wifi.off when
            unticked (native_service, live); "Wireless: use the head unit's own Wi-Fi" off by
            default (it needs the car's Wi-Fi antenna), flag wifi-onboard.on when ticked; "Wireless: Android Auto instead
            of CarPlay" off by default, flag wifi-aa when ticked (native_service); the first two switched off also remove
@@ -159,14 +159,14 @@
       <raAction id="3201"/>
       <raAction id="3204"/>
       <raAction id="3207"/>
-      <!-- "Use Modern 3D HUD layout" (Features): off by default (Regular BMW layout), flag hud-modern-3d when ticked;
+      <!-- "6WA: modern 3D HUD layout" (Navigation): off by default (Regular BMW layout), flag hud-modern-3d when ticked;
            read live by nbt_cluster -->
       <raAction id="3401"/>
-      <!-- "Own navigation arrows instead of BMW's" (Features, owner 2026-12-21): off by default (BMW's own shapes where the
+      <!-- "Own arrows instead of BMW's" (Navigation, owner 2026-12-21): off by default (BMW's own shapes where the
            head unit's navigation has them), flag nav-own-arrows when ticked: nbt_cluster draws its own arrows instead,
            as without BMW's files; after a reboot -->
       <raAction id="3601"/>
-      <!-- "HUD top line" (Features): opens page 63, Street name / ETA + distance / ETA + time / Off,
+      <!-- "6WA HUD top line" (Navigation): opens page 63, Street name / ETA + distance / ETA + time / Off,
            file hud-top-mode ("eta-dist" / "eta-time" / "off", none = Street name); read live by nbt_cluster -->
       <hmiAction id="3404" target="63"/>
       <raAction id="3413"/>
