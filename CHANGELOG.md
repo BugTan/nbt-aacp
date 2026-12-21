@@ -258,6 +258,7 @@ switched on.
 - Display > Color scheme has two automatic options: Automatic (Low Beam), the default and as before, and Automatic
   (Parking Light) `*`, dark maps already with the parking lights: the rule car on one F10 (as a checkbox of its
   own), the option host.
+- The web page in Portuguese, French and Estonian (PRs 172, 167, 191): host.
 
 **Logs and installer**
 
@@ -278,6 +279,11 @@ switched on.
 
 ### The changes one by one, newest first
 
+- **Web page in Portuguese, French and Estonian (host):** pt-PT (lasttry, PR 172), fr-FR (botho, PR 167) and et-EE
+  (Rainer Tok, PR 191) in `lang/`. The Cluster tab and about 15 newer texts stay English in all three, and the Menu tab
+  too in et-EE. The Menu tab's "None" and two Route messages can be translated now (PR 167). Texts nothing asks for
+  (24 left from another project, also in ro-RO, and 2 stale ones) and second copies are gone, about 6 KB; the route
+  hint is on its new English text. `test_remote_host.cpp` checks every text in `lang/` is asked for, once per language.
 - **Android Auto music: no cut after a burst (host; PR 152, zikson, car-tested by him on his F10, parked):** the
   music queue was cut back to 200 ms whenever it passed 500 ms, while about 10 phone frames (427 ms) stay queued in
   normal play, so a phone sending two frames past its ack window (after a pause and resume) lost about 0.3 s of
