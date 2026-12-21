@@ -226,8 +226,8 @@ nbt_cluster says it uses (`/fs/ram3/nbt-cluster-layout`). Details: [CLUSTER-GUID
 ## Route
 
 A drive played back to the iPhone while the car stands, so that Apple Maps, Waze and the cluster's guidance can be tried in the
-garage (`static/route_6D2A94F17C3B.js`; the same as `scripts/fake_drive.py`, [CARPLAY.md](CARPLAY.md)). With Settings > Features >
-"Use the car's GPS in CarPlay / Android Auto" ticked (the page says so when it is not):
+garage (`static/route_6D2A94F17C3B.js`; the same as `scripts/fake_drive.py`, [CARPLAY.md](CARPLAY.md)). With Settings > Navigation >
+"Car's GPS for the phone's maps" ticked (the page says so when it is not):
 
 - Click the map where to go. The route comes from OSRM's public router, asked by the browser (the car has no internet), from where the
   iPhone is told it is: the simulated position while a drive is there, else the car's. The page makes the drive: OSRM's speed for each

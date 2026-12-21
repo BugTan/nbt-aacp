@@ -689,6 +689,13 @@ static void testMenu() {
     string j = menu::json('a');
     check("defaults", j.find("\"702\":1,") != string::npos && j.find("\"713\":0,") != string::npos && j.find("\"918\":1,") != string::npos && j.find("\"917\":0,") != string::npos && j.find("\"931\":0,\"1105\":150}") != string::npos);
     check("greyed", j.find("\"greyed\":[3100,") != string::npos && j.find(",845") == string::npos && j.find(",2009") != string::npos && j.find(",1044]") != string::npos);
+    update::put(ram + "/nbt-aa-cluster", "6wa\n", 0644);
+    const string on6wa = menu::json('a');
+    update::put(ram + "/nbt-aa-cluster", "6wb\n", 0644);
+    const string on6wb = menu::json('a');
+    unlink((ram + "/nbt-aa-cluster").c_str());
+    check("the other cluster's rows hidden, none before nbt_cluster knows", j.find("\"hidden\":[]") != string::npos &&
+          on6wa.find("\"hidden\":[2012]") != string::npos && on6wb.find("\"hidden\":[2000,2003,3400,3403]") != string::npos);
     check("the slots", j.find("Slot A: empty") != string::npos && j.find("\"1046\":\"Reboot and use slot B\"") != string::npos && j.find("\"1098\"") == string::npos);
     check("a box whose file means off", menu::act(702, 0, false, 'a') == menu::kDone && Has::f(pkg + "/gate-on") && menu::act(702, 1, false, 'a') == menu::kDone && !Has::f(pkg + "/gate-on"));
     menu::act(714, 1, false, 'a');

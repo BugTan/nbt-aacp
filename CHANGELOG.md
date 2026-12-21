@@ -20,10 +20,10 @@ switched on.
   the bit-order fix (dcd766a7), not driven there since.
 - With the head unit's own Wi-Fi module, no extra hardware (2.4 GHz, 802.11g): car, on two head units. **Off by
   default, and it needs the car's Wi-Fi antenna** (without it the signal is too weak, measured on two cars): tick
-  Settings > Features > "Wireless: use the head unit's own Wi-Fi" (`wifi-onboard.on`); it is then used when nothing
+  Settings > Wireless > "Use the head unit's own Wi-Fi" (`wifi-onboard.on`); it is then used when nothing
   is on USB.
-- Settings > Features > "Wireless CarPlay / Android Auto", "Wireless: use the head unit's own Wi-Fi" and
-  "Wireless: Android Auto instead of CarPlay": the three switches without SSH: host.
+- Settings > Wireless > "Wireless CarPlay / Android Auto", "Use the head unit's own Wi-Fi" and
+  "Android Auto instead of CarPlay": the three switches without SSH: host.
 - Wireless Android Auto over the stick: car on an F11.
 - The network's name is `BMW ` and the last 5 characters of the VIN, the same as the car's Bluetooth name (`ssid` in
   `wifi.conf` sets another): host.
@@ -64,7 +64,7 @@ switched on.
 - 6WB and its HUD: BMW's own drawing again, as in the 12-17 build that was driven: a plain turn keeps BMW's far arrow
   from 320 m and a destination BMW's arrival view (with BMW's files the same messages in 28 of 28 simulator runs,
   street text aside): simulated. A 6WA keeps the big turn arrow and the chequered flag.
-- Features > "Own navigation arrows instead of BMW's *": the plug-in's own arrows, as without BMW's files: host.
+- Navigation > "Own arrows instead of BMW's *": the plug-in's own arrows, as without BMW's files: host.
 - 6WB Head-Up Display: BMW's line colours, so a roundabout's road stubs are orange with a dark core instead of white
   bars over the ring. The HUD takes a line colour (218) only as a Start, as BMW's navigation sends it; sent as a
   StartResultAck it was refused every time (error 04, car logs) and the lines kept the HUD's white: simulated.
@@ -95,7 +95,7 @@ switched on.
   is held back too (4 sentences a second over the same connection), and a send it does not take is given up only
   after 20 s (3 s cut a stall a throttled iPhone would have come out of; it ended the session 30 s later: car
   2026-12-19): host.
-- Volume display: Settings > Features > "Volume display: BMW / Compact / Off" in place of the checkbox "Show volume
+- Volume display: Settings > Display > "Volume display: BMW / Compact / Off" in place of the checkbox "Show volume
   changes": Compact is a small CarPlay-style bar at the top of the picture (376x48, slides in and fades out, with an
   icon for music, a call or a voice prompt), by RobertStaceyCodes (PR 148); an install with the checkbox unticked
   shows Off: host (drawn on the PC), not yet in a car.
@@ -164,12 +164,12 @@ switched on.
 - CarPlay: off-ramps are drawn as off-ramps, and in left-hand traffic the U-turn goes to the right and roundabouts
   clockwise (from the iPhone's driving side): host.
 - 6WB: the guidance appears with its first frame in place and goes off in one piece: simulated.
-- Waze in the cluster and HUD: its arrow, distance and street are read off the CarPlay picture (Features > "Show
-  Waze arrows from the CarPlay picture", off by default): car. Reading from the car's decoded picture instead of an
+- Waze in the cluster and HUD: its arrow, distance and street are read off the CarPlay picture (Navigation >
+  "Waze arrows from the CarPlay picture", off by default): car. Reading from the car's decoded picture instead of an
   extra key frame every second (`decoder.snreadback`, off by default): car.
-- Waze's speed limit as a road sign (Features > "Phone map speed limit": Off, Cluster and HUD, Cluster only, HUD
+- Waze's speed limit as a road sign (Navigation > "Phone map speed limit": Off, Cluster and HUD, Cluster only, HUD
   only): car.
-- The 6WB Head-Up Display shows the guidance (Features > "Show navigation in the 6WB Head-Up Display", off by
+- The 6WB Head-Up Display shows the guidance (Navigation > "6WB: navigation in the HUD", off by
   default): car, on an F11 and an F10.
 - The 6WB cluster keeps up with its HUD: its messages go the fast way too (MOST type 0). An F10's cluster showed
   each arrow and distance 2 to 3 s after its HUD: simulated.
@@ -186,11 +186,11 @@ switched on.
 - A Waze card that hangs is dropped, a house number or "Str." / "Rd." is no longer read as a distance in feet, and an
   iPhone that is "not guiding" no longer clears Waze's guidance: host.
 - The cluster looks at the guidance every 100 ms instead of 250: car (6WA).
-- Features > "Prefer street names to road numbers" (off by default): host.
+- Navigation > "Prefer street names to road numbers" (off by default): host.
 - 6WA and its HUDs: a larger speed limit sign, a layout with distance and street, lane arrows (off by default), the
   arrow at HUD size, messages sent the fast way: car on F11 / F15 / F34 for the parts their owners reported.
 
-**The car's GPS for the phone** (Features > "Use the car's GPS in CarPlay / Android Auto", off by default)
+**The car's GPS for the phone** (Navigation > "Car's GPS for the phone's maps", off by default)
 
 - The iPhone gets the car's position, speed and heading over iAP2, wired and wireless: car (a real tunnel not yet).
 - Dead reckoning from the wheel counters and the yaw rate while the GPS is lost, with a page that shows what it has
@@ -237,7 +237,7 @@ switched on.
   being left alone after 3: not driven.
 - Wired CarPlay when the iPhone runs at full speed (12 Mbit/s): no more lost multiplexor and NCM data, which ended
   sessions at the TLS or lockdown step: host.
-- Advanced > "Charge iPhone with 500 mA (if CarPlay keeps reconnecting)", for iPhones that leave USB right after
+- Compatibility > "500 mA for iPhones that keep reconnecting", for iPhones that leave USB right after
   the 1000 mA offer: car, on one F10.
 - The authentication chip's certificate is read when the iPhone asks, and a signature that BMW's iPod driver got in
   between is made again: car.
@@ -246,9 +246,12 @@ switched on.
 
 **Menu**
 
-- Settings are on three pages: Features, Compatibility, Advanced. Options marked `*` apply after a reboot.
+- Settings has a page per topic: Navigation, Wireless, Sound, Display, Buttons, Compatibility, Advanced, with
+  shorter rows that fit iDrive. The 6WB: rows are hidden on a 6WA and the 6WA: rows on a 6WB, once the plug-in has
+  seen which cluster the car has. "6WA: layout with distance and street" is now "6WA: alternative layout (some
+  F10/F11/F15)". Options marked `*` apply after a reboot: host.
 - Compatibility > "Enable MINI screen" draws 1200x480 in the middle of the display.
-- Features > Color scheme has two automatic options: Automatic (Low Beam), the default and as before, and Automatic
+- Display > Color scheme has two automatic options: Automatic (Low Beam), the default and as before, and Automatic
   (Parking Light) `*`, dark maps already with the parking lights: the rule car on one F10 (as a checkbox of its
   own), the option host.
 
@@ -267,9 +270,15 @@ switched on.
 
 ### The changes one by one, newest first
 
+- **Settings by topic (host):** Features (page 58) is split into Navigation (58), Wireless (65), Sound (66), Display
+  (67) and Buttons (68), each opened from Settings and sending BACK to it (`backAdvanced`); "Open when connected"
+  moves to Settings, the selection pages go back to the page that opens them. Rows are at most 45 characters (about
+  50 fit). nbt_cluster writes `/fs/ram3/nbt-aa-cluster` (`6wa` / `6wb`) after the detection, and the plugin and the
+  web page hide the rows of the other cluster (`settings.hpp` `kOneCluster`: 2012 on a 6WA; 2000, 2003, 3400, 3403
+  on a 6WB); without the file every row shows. The flags and their files are unchanged.
 - **Color scheme: Automatic (Parking Light) `*` (host; the rule car-tested on one F10):** some cars keep CDS
   `controls.headlights` 0 with the parking lights on, so the phone's map stayed light at dusk next to iDrive's dark
-  one. Features > Color scheme gets a second automatic option (`color-scheme` = `auto-parking`); Automatic is now
+  one. Display > Color scheme gets a second automatic option (`color-scheme` = `auto-parking`); Automatic is now
   "Automatic (Low Beam)", the default, unchanged. With the new option chosen at the plug-in's start it also
   subscribes `controls.lights` and counts its `parking` value as the headlights in `/fs/ram3/nbt-aa-headlights`
   (`night_lights.hpp`), so the file's readers follow it as they are; a forced Day / Night still wins. A change to it

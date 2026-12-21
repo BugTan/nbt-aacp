@@ -138,6 +138,21 @@ const Greyed kGreyed[]={{845,kFlagBtOn,true},{1133,kFlagNavOff,true},{2000,kFlag
                         {3100,kFlagCarGps,false},{3203,kFlagWifiOff,true},{3206,kFlagWifiOff,true},
                         {3400,kFlagNavOff,true},{3403,kFlagNavOff,true},{3600,kFlagNavOff,true}};
 const int kGreyedCount=sizeof(kGreyed)/sizeof(kGreyed[0]);
+// rows of one cluster only (owner 2026-12-21: no 6WB rows on a 6WA and no 6WA rows on a 6WB), hidden by what nbt_cluster
+// found (kClusterFile: "6wa" or "6wb" once it knows; none before or without it, and then every row is shown): the 6WB's
+// HUD; the 6WA's other layout, its lane row, the 3D HUD and the HUD top line
+struct OneCluster { unsigned row; bool sixWa; };
+const OneCluster kOneCluster[]={{2012,false},{2000,true},{2003,true},{3400,true},{3403,true}};
+const int kOneClusterCount=sizeof(kOneCluster)/sizeof(kOneCluster[0]);
+const char* const kClusterFile="/fs/ram3/nbt-aa-cluster";
+static inline bool hidden(unsigned row) {
+    char b[8]={0};const int fd=openRam(kClusterFile);
+    if(fd<0)return false;
+    const int n=read(fd,b,sizeof(b)-1);close(fd);
+    const int kind=n>=3&&!strncmp(b,"6wa",3)?1:n>=3&&!strncmp(b,"6wb",3)?2:0;
+    for(int j=0;kind&&j<kOneClusterCount;++j)if(kOneCluster[j].row==row)return kOneCluster[j].sixWa!=(kind==1);
+    return false;
+}
 // The selection pages (user 2026-12-06): a row in Advanced, its text by the choice ("Driver side: Automatic"), opens a
 // page of radiobuttons (iDrive's one-of-many look: a checkmark, no box; the checkbox class underneath, so the plugin
 // keeps exactly one ticked and ticks the chosen one again if a click unticked it). A pick writes the package file (none
@@ -173,7 +188,7 @@ const int kChoiceSlots=3+3+4+2+2+4+4+3;
 // unticked (decoder.novolume) shows Off. choiceGet / choiceSet keep exactly one of them (or none).
 const int kVolumeChoice=7;   // its index in kChoices
 const int kSpeedChoice=5;   // its index in kChoices
-// "Color scheme" (Features, page 49): Automatic (Low Beam) (no file), Automatic (Parking Light) *, Day, Night. Its
+// "Color scheme" (Display, page 49): Automatic (Low Beam) (no file), Automatic (Parking Light) *, Day, Night. Its
 // second option (auto-parking) is Automatic with the parking lights counted as the headlights (aa_entry_plugin.cpp
 // CdsSubscribe, night_lights.hpp); four options since 2026-12-19, so new ids (actions 2034.., models 2038.., texts 217..)
 const int kSchemeChoice=2, kSchemeParking=1;   // its index in kChoices, the parking option's index

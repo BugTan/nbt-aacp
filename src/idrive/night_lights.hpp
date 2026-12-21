@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Valentin Radu
 //
-// night_lights.hpp - Color scheme "Automatic (Parking Light) *" (Features, color-scheme "auto-parking", settings.hpp
+// night_lights.hpp - Color scheme "Automatic (Parking Light) *" (Display, color-scheme "auto-parking", settings.hpp
 // kSchemeChoice): the plugin's /fs/ram3/nbt-aa-headlights, which Color scheme's Automatic options follow
 // (aa_video_capture.cpp car_night, cp_airplay.c night_wanted, hud_modern_3d.hpp selectTheme: they take "auto-parking"
 // as Automatic; '"headlights":' and a digit, 0 = day, anything else = night; nbt_cluster draws again when the file

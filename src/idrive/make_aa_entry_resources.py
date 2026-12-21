@@ -81,7 +81,7 @@ GERMAN = {
     79: 'Einstellungen.',
     # Advanced (2026-12-06): the note, the selection rows (by the choice), the TEL and voice rows (by the phone), the
     # selection pages' titles (aa_entry_plugin.cpp kChoices, kTxtTel*, kTxtVoice*)
-    80: 'Optionen mit * gelten nach Erweitert > Neustart',
+    80: '* gilt nach Erweitert > Neustart',
     81: 'Bei Verbindung oeffnen: Nie',
     82: 'Bei Verbindung oeffnen: Beim Start',
     83: 'Bei Verbindung oeffnen: Immer',
@@ -106,8 +106,13 @@ GERMAN = {
     193: 'Audioquelle *: F6 (wie 2026.12.04)',
     194: 'Audioquelle',
     195: 'CarPlay / Android Auto als Quelle abspielen',
-    196: 'Funktionen',
+    196: 'Navigation',
     197: 'Kompatibilitaet',
+    # the Settings topics split off Features (owner 2026-12-21)
+    221: 'Drahtlos',
+    222: 'Ton',
+    223: 'Anzeige',
+    224: 'Tasten',
     # where the phone map's speed limit shows (Features, 2026-12-15): the row by the choice (aa_entry_plugin.cpp
     # kChoices), its page's title and grey question
     198: 'Tempolimit der Handykarte: Aus',
@@ -115,7 +120,7 @@ GERMAN = {
     200: 'Tempolimit der Handykarte: Nur Kombi',
     201: 'Tempolimit der Handykarte: Nur HUD',
     202: 'Tempolimit',
-    203: 'Tempolimit der Handykarte (kann vom Fahrzeug abweichen)',
+    203: 'Tempolimit der Karte (kann abweichen)',
     # About (Settings, user 2026-12-06)
     144: 'Info',
     145: 'NBT AACP, CarPlay und Android Auto fuer BMW NBT',
@@ -132,17 +137,17 @@ GERMAN = {
     204: 'Koppelnavigation',
     205: 'Koppelnavigation neu anlernen',
     206: 'Koppelnavigation neu anlernen?',
-    207: 'HUD-Kopfzeile: Strassenname',
-    208: 'HUD-Kopfzeile: Ankunft + Entfernung',
-    209: 'HUD-Kopfzeile: Ankunft + Zeit',
-    210: 'HUD-Kopfzeile: Aus',
+    207: '6WA-HUD-Kopfzeile: Strassenname',
+    208: '6WA-HUD-Kopfzeile: Ankunft + Entfernung',
+    209: '6WA-HUD-Kopfzeile: Ankunft + Zeit',
+    210: '6WA-HUD-Kopfzeile: Aus',
     211: 'HUD-Kopfzeile',
     212: 'Lautstaerkeanzeige: BMW',
     213: 'Lautstaerkeanzeige: Kompakt',
     214: 'Lautstaerkeanzeige: Aus',
     215: 'Lautstaerkeanzeige',
     216: 'Lautstaerkeaenderungen in CarPlay / Android Auto anzeigen',
-    # Color scheme (Features, page 49): the row by the choice, four options since 2026-12-19 (96..98 until then;
+    # Color scheme (Display, page 49): the row by the choice, four options since 2026-12-19 (96..98 until then;
     # aa_entry_plugin.cpp kChoices)
     217: 'Farbschema: Automatisch (Abblendlicht)',
     218: 'Farbschema: Automatisch (Standlicht) *',
@@ -215,7 +220,7 @@ ENGLISH = {
     69: 'Settings.',
     79: 'Settings.',
     # Advanced (2026-12-06): see the German texts above
-    80: 'Options marked * apply after Advanced > Reboot',
+    80: '* applies after Advanced > Reboot',
     81: 'Open when connected: Never',
     82: 'Open when connected: At startup',
     83: 'Open when connected: Always',
@@ -237,14 +242,19 @@ ENGLISH = {
     193: 'Audio source *: F6 (as in 2026.12.04)',
     194: 'Audio source',
     195: 'Play CarPlay / Android Auto sound as source',
-    196: 'Features',
+    196: 'Navigation',
     197: 'Compatibility',
+    # the Settings topics split off Features (owner 2026-12-21)
+    221: 'Wireless',
+    222: 'Sound',
+    223: 'Display',
+    224: 'Buttons',
     198: 'Phone map speed limit: Off',
     199: 'Phone map speed limit: Cluster and HUD',
     200: 'Phone map speed limit: Cluster only',
     201: 'Phone map speed limit: HUD only',
     202: 'Speed limit',
-    203: "Phone map speed limit (may differ from car's sign)",
+    203: "Phone map speed limit (may differ from car)",
     # About (Settings, user 2026-12-06; 145..148 the user's words, 2026-12-07)
     144: 'About',
     145: 'NBT AACP, CarPlay and Android Auto for BMW NBT',
@@ -263,17 +273,17 @@ ENGLISH = {
     205: 'Reset dead reckoning learning',
     206: 'Reset dead reckoning learning?',
     # HUD top line (Features, page 63, live)
-    207: 'HUD top line: Street name',
-    208: 'HUD top line: ETA + distance',
-    209: 'HUD top line: ETA + time',
-    210: 'HUD top line: Off',
+    207: '6WA HUD top line: Street name',
+    208: '6WA HUD top line: ETA + distance',
+    209: '6WA HUD top line: ETA + time',
+    210: '6WA HUD top line: Off',
     211: 'HUD top line',
     212: 'Volume display: BMW',
     213: 'Volume display: Compact',
     214: 'Volume display: Off',
     215: 'Volume display',
     216: 'Show volume changes in CarPlay / Android Auto',
-    # Color scheme (Features, page 49): see the German texts above
+    # Color scheme (Display, page 49): see the German texts above
     217: 'Color scheme: Automatic (Low Beam)',
     218: 'Color scheme: Automatic (Parking Light) *',
     219: 'Color scheme: Day',
@@ -283,9 +293,9 @@ ENGLISH = {
 # 4 NAV (aa_entry_plugin.cpp kTxtRedirectFirst); its page's header on two grey lines, 121 and 122
 REDIRECT_FIRST = 113
 for texts, row, none, question in (
-        (ENGLISH, 'Forward to CarPlay / Android Auto: %s', 'None',
+        (ENGLISH, 'Forward buttons: %s', 'None',
          ('When connected, forward these buttons', 'to CarPlay / Android Auto:')),
-        (GERMAN, 'An CarPlay / Android Auto weiterleiten: %s', 'Keine',
+        (GERMAN, 'Tasten weiterleiten: %s', 'Keine',
          ('Bei Verbindung diese Tasten an', 'CarPlay / Android Auto weiterleiten:'))):
     for mask in range(8):
         keys = [name for bit, name in ((1, 'MEDIA'), (2, 'TEL'), (4, 'NAV')) if mask & bit]
