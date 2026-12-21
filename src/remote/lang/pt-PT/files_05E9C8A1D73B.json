@@ -32,6 +32,5 @@
 	"The file is not complete.": "O ficheiro está incompleto.",
 	"The file is damaged.": "O ficheiro está danificado.",
 	"No answer.": "Sem resposta.",
-	"No connection to the car.": "Sem ligação ao carro.",
 	"This slot is the one that runs now: its version is replaced. If the new one does not start, only the version in the other slot is left. Install into it all the same?": "Este slot é o que está em execução: a versão dele será substituída. Se a nova não arrancar, só resta a versão do outro slot. Instalar mesmo assim?"
 }

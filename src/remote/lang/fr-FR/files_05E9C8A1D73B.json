@@ -3,9 +3,7 @@
 	"Folder": "Dossier",
 	"Up": "Monter",
 	"Show": "Afficher",
-	"Upload": "Téléverser",
 	"Make programs and scripts executable": "Rendre les programmes et les scripts exécutables",
-	"Name": "Nom",
 	"Size": "Taille",
 	"Changed": "Modifié",
 	"Rights": "Droits",
@@ -33,6 +31,5 @@
 	"The file is damaged.": "Le fichier est endommagé.",
 	"No answer.": "Aucune réponse.",
 	"This slot is the one that runs now: its version is replaced. If the new one does not start, only the version in the other slot is left. Install into it all the same?": "Cet emplacement est celui utilisé actuellement : sa version va être remplacée. Si la nouvelle version ne démarre pas, seule celle de l’autre emplacement restera disponible. Voulez-vous quand même l’installer ici ?",
-	"No connection to the car.": "Aucune connexion avec le véhicule.",
 	"The file cannot be read.": "Impossible de lire le fichier."
 }

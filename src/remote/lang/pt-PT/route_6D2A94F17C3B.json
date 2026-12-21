@@ -1,6 +1,5 @@
 {
-	"Route Simulation": "Simulação de percurso",
-	"Tick Settings > Features > \"Use the car's GPS in CarPlay / Android Auto\" first: without it the iPhone gets no position from the car.": "Ative primeiro Definições > Funções > \"Usar o GPS do carro no CarPlay / Android Auto\": sem isso o iPhone não recebe a posição do carro.",
+	"Tick Settings > Navigation > \"Car's GPS for the phone's maps\" first: without it the iPhone gets no position from the car.": "Ative primeiro Definições > Navegação > \"Car's GPS for the phone's maps\": sem isso o iPhone não recebe a posição do carro.",
 	"Click the map where the drive should go.": "Clique no mapa para onde deve ir o percurso.",
 	"Speed": "Velocidade",
 	"Start": "Iniciar",
@@ -14,7 +13,6 @@
 	"s: is CarPlay connected?": "s: o CarPlay está ligado?",
 	"From the simulated position": "A partir da posição simulada",
 	"From the car's position": "A partir da posição do carro",
-	"No position from the car yet.": "Ainda sem posição do carro.",
 	"Asking OSRM for the route...": "A pedir o percurso ao OSRM...",
 	"No route:": "Sem percurso:",
 	"Sending the drive to the car...": "A enviar o percurso para o carro...",

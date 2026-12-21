@@ -745,6 +745,39 @@ static void testMenu() {
     settings::g_top = "";
     if (system(("rm -rf " + at).c_str()) != 0) {}
 }
+// lang/<language>/*.json: only texts the page ([[text]] in wwwroot) or the server ("text" in src/remote, not in a test)
+// asks for, each once per language; from the clone's root, as in docs/REMOTE.md
+static void testTexts() {
+    const string remote = "src/remote/";
+    const char* const dirs[] = { "wwwroot/", "wwwroot/static/", "" };
+    string page, server;
+    for (int d = 0; d < 3; ++d) {
+        const std::vector<string> n = update::names(remote + dirs[d]);
+        for (size_t i = 0; i < n.size(); ++i)
+            if (n[i].compare(0, 5, "test_")) (d < 2 ? page : server) += theFile(remote + dirs[d] + n[i]);
+    }
+    const std::vector<string> langs = update::names(remote + "lang");
+    bool ok = !langs.empty();
+    for (size_t l = 0; l < langs.size(); ++l) {
+        const string dir = remote + "lang/" + langs[l] + "/";
+        const std::vector<string> files = update::names(dir);
+        string all;
+        web::Map texts;
+        for (size_t f = 0; f < files.size(); ++f) {
+            const string s = theFile(dir + files[f]);
+            all += s;
+            web::Json::parse(s, &texts);
+        }
+        for (web::Map::const_iterator t = texts.begin(); t != texts.end(); ++t) {
+            const string q = web::Json::quote(t->first);
+            const bool asked = page.find("[[" + t->first + "]]") != string::npos || server.find(q) != string::npos;
+            if (asked && all.find(q + ":", all.find(q + ":") + 1) == string::npos) continue;
+            ok = false;
+            printf("  %s: %s %s\n", langs[l].c_str(), asked ? "twice" : "not asked for", q.c_str());
+        }
+    }
+    check("lang/: every text asked for, once per language", ok);
+}
 struct Lines : update::Log { string all; void line(const string& s) { all += s + "\n"; } };
 static string deflated(const string& s) { uLongf n = compressBound((uLong)s.size()); string o(n, 0); compress((Bytef*)&o[0], &n, (const Bytef*)s.data(), (uLong)s.size()); o.resize(n); return o; }
 static void pack(const string& path, const string& text) { update::put(path, text, 0644); }
@@ -826,7 +859,7 @@ static void testConf() {
     check("one added", conf::change("port=1", "language", "ro-RO") == "port=1\nlanguage=ro-RO\n");
 }
 int main(int argc, char** argv) {
-    testWeb(); testController(); testShots(); testFrames(); testFast(argc > 2 ? argv[1] : 0, argc > 2 ? argv[2] : 0); testGrab(); testGpu(argc > 3 ? argv[3] : 0); testPipeline(); testFolder(); testVolume(); testMenu(); testUpdate(); testConf();
+    testWeb(); testController(); testShots(); testFrames(); testFast(argc > 2 ? argv[1] : 0, argc > 2 ? argv[2] : 0); testGrab(); testGpu(argc > 3 ? argv[3] : 0); testPipeline(); testFolder(); testVolume(); testMenu(); testTexts(); testUpdate(); testConf();
     printf("%d checks, %d failed\n", g_n, g_fail);
     return g_fail != 0;
 }
