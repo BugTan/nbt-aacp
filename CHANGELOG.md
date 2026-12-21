@@ -25,6 +25,8 @@ switched on.
 - Settings > Wireless > "Wireless CarPlay / Android Auto", "Use the head unit's own Wi-Fi" and
   "Android Auto instead of CarPlay": the three switches without SSH: host.
 - Wireless Android Auto over the stick: car on an F11.
+- Wireless Android Auto starts by itself over the car's Bluetooth, no *Start head unit server* needed: car on an F34
+  (PR 181, BainHAMMER).
 - The network's name is `BMW ` and the last 5 characters of the VIN, the same as the car's Bluetooth name (`ssid` in
   `wifi.conf` sets another): host.
 - The first connection works at the first try, CarPlay comes back by itself when the iPhone returns after being out
@@ -279,6 +281,13 @@ switched on.
 
 ### The changes one by one, newest first
 
+- **Wireless Android Auto starts over Bluetooth (PR 181, BainHAMMER, car-tested by him on a 2014 F34 NBT with a
+  Pixel 8):** with `wifi-aa` ticked, oneplus_native registers the Wireless Android Auto service with the car's
+  Bluetooth (WICOME, `/dev/scp_pss`). A paired phone gets 192.168.105.1:5277 and the network's name and password over
+  RFCOMM (`/dev/AA1`) and connects by itself; *Start head unit server* still works. On top (host): once stopping, the
+  stop waits for no more WICOME answers, so a quiet WICOME no longer holds it until native_service's SIGKILL (the
+  deregister still goes out); the answer's status is read with aa_video_capture's `pb_field` instead of a copy; a
+  failed register logs only WICOME's error name. Not on the F10.
 - **Web page in Portuguese, French and Estonian (host):** pt-PT (lasttry, PR 172), fr-FR (botho, PR 167) and et-EE
   (Rainer Tok, PR 191) in `lang/`. The Cluster tab and about 15 newer texts stay English in all three, and the Menu tab
   too in et-EE. The Menu tab's "None" and two Route messages can be translated now (PR 167). Texts nothing asks for
