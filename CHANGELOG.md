@@ -221,7 +221,8 @@ switched on.
 - The side view and night vision take CarPlay's picture off as they open, like the park display: host.
 - BACK in R: CarPlay's picture comes back at once (a car log showed the page blank for 57 s, keys dropped, till the
   gear left R), and the old picture shows about 170 ms less on a return: host.
-- Opening the park display twice no longer loses the way back to our page (pawel20let-jpg, discussion 151): host.
+- Opening the park display twice no longer loses the way back to our page, nor does the next park cycle after such a
+  return (pawel20let-jpg, discussion 151, F06 build 117: 3 of 5 came back): host.
 
 **Connection and start**
 
@@ -270,6 +271,11 @@ switched on.
 
 ### The changes one by one, newest first
 
+- **The park cycle after a straight return (host):** our return to the page at the park display's close skips iDrive's
+  own close, so iDrive's active application can still say the park display at the next open, and that open saved no
+  return (F06 build 117, discussion 151: the two failures of five came each in the cycle after a return). An open
+  while our page is in front now saves the return whatever that application says (`pdc_state.hpp`
+  `parkOpenCounts`), and its line is logged then too. Not driven.
 - **Settings by topic (host):** Features (page 58) is split into Navigation (58), Wireless (65), Sound (66), Display
   (67) and Buttons (68), each opened from Settings and sending BACK to it (`backAdvanced`); "Open when connected"
   moves to Settings, the selection pages go back to the page that opens them. Rows are at most 45 characters (about
