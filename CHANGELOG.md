@@ -39,6 +39,8 @@ switched on.
 - Picture: a still screen no longer shows "Device connected" for a moment: host (the cause is the likely one, not
   seen in a log).
 - The iPhone is on the car's Bluetooth again after a wireless session with "Maintain Bluetooth" off: car.
+- TP-Link Archer T3U Nano (2357:012e) is recognised: car on an F15 (PR 198, SFGtoha).
+- Another phone authenticating no longer pushes the connected one off the car's Wi-Fi: host (PR 199, SFGtoha).
 
 **Navigation in the cluster and the Head-Up Display**
 
@@ -210,6 +212,7 @@ switched on.
 - The track list after a roller turn no longer shows iDrive's "no result" till a push, on cars whose iDrive never
   answers our list requests (discussion 40): host.
 - The Bluetooth source is asked for again when it was not back yet after a session: host.
+- Android Auto music no longer jumps about 0.3 s after a burst from the phone: car on one F10, parked (PR 152, zikson).
 
 **Parking assistant and camera**
 
@@ -268,9 +271,28 @@ switched on.
 
 - The Realtek Wi-Fi firmwares and FreeBSD's `rtwn` headers are downloaded and checked by SHA-256 in the build.
 - `make_payload.py` makes a package without local wireless when `local/wifi/` has no firmware, instead of stopping.
+- The shared MOST / DSI clients are compiled once: a parallel build on a Linux host no longer loses an object (PR 171,
+  lasttry; the programs come out byte-identical with the Windows qcc).
+- A failed lwIP assertion ends nbt_carplay with exit 99 instead of abort(), so no core file is written to flash
+  (PR 192, Metsavend).
 
 ### The changes one by one, newest first
 
+- **Android Auto music: no cut after a burst (host; PR 152, zikson, car-tested by him on his F10, parked):** the
+  music queue was cut back to 200 ms whenever it passed 500 ms, while about 10 phone frames (427 ms) stay queued in
+  normal play, so a phone sending two frames past its ack window (after a pause and resume) lost about 0.3 s of
+  music, heard as a jump (a tester's log: two cuts of about 0.33 s, each in a window with 13 of 10 frames unacked,
+  then a dry-out). Now the limit is 1.25 s and a cut goes to 1 s (`aa_media_out.cpp` `initStreams()`); guidance and
+  system sounds unchanged. The counter line ends in `latency_cuts=N`.
+- **Wi-Fi: the connected phone stays (host; PR 199, SFGtoha):** on the one-station access point an open-system
+  authentication from another address evicted the connected phone before the newcomer had done WPA2. Now it is
+  refused (status 1) while a station is connected; the same phone can still authenticate again, and a phone that
+  vanished without a goodbye is let go by the 60 s silence timeout as before.
+- **T3U Nano (car-tested by SFGtoha on an F15; PR 198):** 2357:012e (RTL8812BU) in nbt_wifi's and native_service's
+  stick lists; nbt_wifi's waiting line names every stick it knows.
+- **Build and lwIP (PR 171 lasttry, PR 192 Metsavend):** the MOST / DSI clients built once for the four programs
+  that link them (nbt_knob, nbt_hwvideo, nbt_cluster byte-identical before and after); lwIP's assert ends with
+  `_exit(99)`, so QNX's dumper writes no core file.
 - **The park cycle after a straight return (host):** our return to the page at the park display's close skips iDrive's
   own close, so iDrive's active application can still say the park display at the next open, and that open saved no
   return (F06 build 117, discussion 151: the two failures of five came each in the cycle after a return). An open
