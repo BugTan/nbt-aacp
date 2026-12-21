@@ -27,6 +27,7 @@
 #include "nbt_image_abi.hpp"
 #include "pdc_state.hpp"
 #include "vehicle_feed.hpp"
+#include "night_lights.hpp"
 #include "dr_page.hpp"
 #include "oe_probe.hpp"
 #include "oe_audio_probe.hpp"
@@ -178,7 +179,11 @@ unsigned holdText(unsigned text) {
 //       for Siri / Android assistant (no voice-off, nbt_knob), Audio gain: -24 .. +24 dB (a gauge since 2026-12-08,
 //       see kGain; audio-gain in dB; 0 = no file; live preview on scroll via changeAction 1111), Volume display: BMW / Compact / Off (page 64, 2026-12-19; a checkbox until then: decoder.volpill, PR 148's top pill, or decoder.novolume),
 //       Driver side: Automatic / Left / Right (page 48, drive-side "left" / "right", native_service), Color scheme:
-//       Automatic / Day / Night (page 49, color-scheme "day" / "night"), Trip / Vehicle overlay position: Right / Left (page 51,
+//       Automatic (Low Beam) / Automatic (Parking Light) * / Day / Night (page 49, color-scheme "auto-parking" / "day" /
+//       "night"; Automatic (Parking Light): also night with the parking lights, CDS controls.lights' "parking" folded
+//       into the headlights' file, see onHeadlights; controls.lights is subscribed only with it chosen at the start,
+//       a change away from it and back then applies at once),
+//       Trip / Vehicle overlay position: Right / Left (page 51,
 //       decoder.altoverlay "left": nbt_decoder's trip box on that side, clear of the phone's navigation bar; a checkbox
 //       until 2026-12-06), Audio source *: F3 (Online Entertainment) / F6 (page 57, audio-source "f6", native_service;
 //       2026-12-13, see kAudioSourceChoice), [ ] Always mute audio when announcing navigation (prompts-mute: prompts always go over b8,
@@ -603,7 +608,75 @@ bool onVin(void*,const bmw::BasicString<unsigned short>& v){
     if(ok&&rename(VIN7_FILE ".tmp",VIN7_FILE)==0){strcpy(last,vin7);plog("vehicle.VIN: its last 7 characters given to nbt_wifi",0);}
     return true;
 }
-bool onHeadlights(void*,const bmw::BasicString<unsigned short>& v){cdsLog("controls.headlights","/fs/ram3/nbt-aa-headlights",v);return true;}
+// Color scheme "Automatic (Parking Light) *" (Features, color-scheme "auto-parking", kSchemeChoice; not the default): only
+// with it chosen at the subscription (CdsSubscribe, g_parkLightsOn), CDS controls.lights is followed too and its "parking"
+// value counts as the headlights in the same file (night_lights.hpp): the readers take the word as Automatic, and a forced
+// Day / Night stays as it is. With any other choice controls.lights is not subscribed and onHeadlights writes the file
+// as before, so a change to it applies from the next start (the *). Chosen at the start, a change away from it and back
+// applies at once: the menu's pick (choiceAction, Reset values) writes the file again from the last values, and both
+// handlers read the choice again with every value (the web menu, another process). The rule car-tested on one F10
+// (2026-12-19, as a checkbox). The handlers and the menu share g_lights and the file under g_lightsMu: which thread
+// delivers the CDS values, and whether it is the menu's, is not known here, so they are held either way.
+bool g_parkLightsOn=false;   // controls.lights subscribed at this start (unsubscribe() follows it)
+nightlights::Lights g_lights;
+pthread_mutex_t g_lightsMu=PTHREAD_MUTEX_INITIALIZER;
+void lightsFile(){
+    char b[200];const size_t n=nightlights::text(g_lights,b,sizeof(b));
+    if(!n)return;
+    const int fd=open("/fs/ram3/nbt-aa-headlights",O_WRONLY|O_CREAT|O_TRUNC,0644);
+    if(fd>=0){write(fd,b,n);close(fd);}
+}
+// with g_lightsMu held: the Color scheme now; true when the rule was switched (logged once)
+bool lightsRule(){
+    const bool on=choiceGet(kChoices[kSchemeChoice])==kSchemeParking;
+    if(!nightlights::rule(g_lights,g_parkLightsOn,on))return false;
+    plog(on?"color-scheme auto-parking again: the parking lights count from now on"
+           :"color-scheme no longer auto-parking: the parking lights no longer count, the headlights only",0);
+    return true;
+}
+// the menu changed the Color scheme (choiceAction, Reset values): with the rule at this start, the file at once
+void lightsScheme(){
+    if(!g_parkLightsOn)return;
+    pthread_mutex_lock(&g_lightsMu);
+    if(lightsRule()&&nightlights::written(g_lights))lightsFile();
+    pthread_mutex_unlock(&g_lightsMu);
+}
+bool onHeadlights(void*,const bmw::BasicString<unsigned short>& v){
+    if(!g_parkLightsOn){cdsLog("controls.headlights","/fs/ram3/nbt-aa-headlights",v);return true;}
+    char text[160];cdsText(v,text,sizeof(text));
+    char line[200];snprintf(line,sizeof(line),"CDS %s = '%s'","controls.headlights",text);
+    pthread_mutex_lock(&g_lightsMu);
+    plog(line,0);
+    lightsRule();
+    nightlights::headlights(g_lights,text);
+    lightsFile();   // one write: the readers never see the headlights' 0 while the parking lights say night
+    pthread_mutex_unlock(&g_lightsMu);
+    return true;
+}
+// controls.lights also changes with the high beam and the fog lights: logged and written only when "parking" changes
+// (written also with the rule switched since, as the menu does; with the rule off the value is kept for its return)
+bool onLights(void*,const bmw::BasicString<unsigned short>& v){
+    static bool unreadable=false;
+    char text[160];cdsText(v,text,sizeof(text));
+    pthread_mutex_lock(&g_lightsMu);
+    const bool switched=lightsRule()&&nightlights::written(g_lights);
+    if(nightlights::field(text,"parking")<0){
+        if(!unreadable){unreadable=true;char line[220];snprintf(line,sizeof(line),"CDS controls.lights = '%s': no parking value in it, night by the headlights only",text);plog(line,0);}
+        if(switched)lightsFile();
+        pthread_mutex_unlock(&g_lightsMu);
+        return true;
+    }
+    if(!nightlights::parking(g_lights,text)){
+        if(switched)lightsFile();
+        pthread_mutex_unlock(&g_lightsMu);
+        return true;
+    }
+    char line[200];snprintf(line,sizeof(line),"CDS %s = '%s'","controls.lights",text);
+    plog(line,0);
+    if(switched||g_lights.on)lightsFile();
+    pthread_mutex_unlock(&g_lightsMu);
+    return true;
+}
 // the drive mode (Comfort / Sport / Eco Pro): nbt_cluster draws everything again when it changes, as the KOMBI keeps the
 // colour each part had when it was drawn (owner 2026-12-21: orange and white mixed in Sport); not known to come on every NBT
 bool onDriveMode(void*,const bmw::BasicString<unsigned short>& v){cdsLog("driving.mode","/fs/ram3/nbt-aa-drivemode",v);return true;}
@@ -895,6 +968,8 @@ public:
         bmw::BasicString<char> dm("driving.mode");
         bmw::CdsDelegate ddm={app,&onDriveMode};
         g_gpsOn=flagSet(kFlagCarGps);   // before the handlers: the first values may come at once
+        g_parkLightsOn=choiceGet(kChoices[kSchemeChoice])==kSchemeParking;   // once: unsubscribe() follows it
+        nightlights::clear(g_lights);
         app->cdsAddPropertyChangedEventHandler(g,0,dg);
         app->cdsAddPropertyChangedEventHandler(p,0,dp);
         app->cdsAddPropertyChangedEventHandler(d,0,dd);
@@ -913,10 +988,16 @@ public:
             bmw::CdsDelegate dt={app,kGpsFns[i]};
             app->cdsAddPropertyChangedEventHandler(t,0,dt);
         }
+        if(g_parkLightsOn){
+            bmw::BasicString<char> t("controls.lights");
+            bmw::CdsDelegate dt={app,&onLights};
+            app->cdsAddPropertyChangedEventHandler(t,0,dt);
+        }
         registered=true;
         if(g_gpsOn)app->post(&g_gpsReport,30000);
         plog("CDS handlers for driving.gear, sensors.PDCStatus, controls.headlights, communication.currentCallInfo, driving.keyPosition, hmi.display, vehicle.VIN and the trip computer registered",0);
         if(g_gpsOn)plog("CDS handlers for the car's GPS registered (car-gps-on)",0);
+        if(g_parkLightsOn)plog("CDS handler for controls.lights registered (color-scheme auto-parking)",0);
     }
     void unsubscribe() {
         if(!app||!registered)return;
@@ -935,6 +1016,7 @@ public:
             app->cdsRemovePropertyChangedEventHandler(t);
         }
         for(int i=0;g_gpsOn&&i<2;++i){bmw::BasicString<char> t(kGpsNames[i]);app->cdsRemovePropertyChangedEventHandler(t);}
+        if(g_parkLightsOn){bmw::BasicString<char> t("controls.lights");app->cdsRemovePropertyChangedEventHandler(t);}
     }
 };
 CdsSubscribe g_cds;
@@ -1304,6 +1386,7 @@ public:
         e->lastBoxMs=tm;
         choiceSet(ch,slot->i);
         plog(ch.name,slot->i);
+        if(slot->c==kSchemeChoice)lightsScheme();   // away from Automatic (Parking Light) or back: at once
         e->shownChoice[slot->c]=-1;   // every option's model again: a click on the ticked one may have unticked it
         e->showModels(false);
         e->backAdvanced.go(300);
@@ -1395,6 +1478,7 @@ public:
         const bool web=flagSet(kFlagWebServer), dpi=resetAll();
         if(web)webServerSync();
         plog("settings reset to their defaults",0);
+        lightsScheme();   // Color scheme: Automatic (Low Beam) again
         if(dpi)e->reconnectForDpi(kDpiMin+dpiChoice().def*kDpiStep);
         e->showModels(true);
         e->backAdvanced.go(300);

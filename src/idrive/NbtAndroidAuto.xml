@@ -179,9 +179,14 @@
       <raAction id="969"/>
       <raAction id="970"/>
       <hmiAction id="975" target="49"/>
-      <raAction id="981"/>
-      <raAction id="982"/>
-      <raAction id="983"/>
+      <!-- Color scheme (page 49): four options since 2026-12-19, so new ids (981..986 until then): Automatic (Low Beam)
+           (the default, no file), Automatic (Parking Light) * (color-scheme "auto-parking": the plugin also follows CDS
+           controls.lights and its "parking" value counts as the headlights in /fs/ram3/nbt-aa-headlights,
+           night_lights.hpp; from the next start), Day, Night -->
+      <raAction id="2034"/>
+      <raAction id="2035"/>
+      <raAction id="2036"/>
+      <raAction id="2037"/>
       <!-- the TerminalUI hold state's action (controller events it takes) -->
       <raAction id="726"/>
       <!-- every show request (start at boot, long BACK, NAV, calls, the parking return; user 2026-12-06):
@@ -288,7 +293,7 @@
       <raGaugeModel id="1107" increment="10" max="200" min="100" value="150"/>
       <textIdModel id="963" textId="93" preinst="false"/>
       <textIdModel id="964" textId="107" preinst="false"/>
-      <textIdModel id="976" textId="96" preinst="false"/>
+      <textIdModel id="976" textId="217" preinst="false"/>
       <textIdModel id="977" textId="108" preinst="false"/>
       <!-- About (2026-12-06): title, the grey header, the slot lines (raDataModel: free text from the plugin, as BMW's own
            pages fill "BT Name:"), the button and page 53's question (the plugin sets slot A's or B's text, 150 / 151
@@ -386,9 +391,10 @@
       <raBoolModel id="971"/>
       <raBoolModel id="972"/>
       <raBoolModel id="973"/>
-      <raBoolModel id="984"/>
-      <raBoolModel id="985"/>
-      <raBoolModel id="986"/>
+      <raBoolModel id="2038"/>
+      <raBoolModel id="2039"/>
+      <raBoolModel id="2040"/>
+      <raBoolModel id="2041"/>
     </models>
     <events>
       <actionEvent id="785" action="727"/>
@@ -473,7 +479,7 @@
           <!-- the controller's MEDIA / TEL / NAV open the phone's own app (page 50; TEL and NAV were rows here until
                2026-12-06); its text says which (plugin: texts 113..120) -->
           <button id="991" action="992" model="993" text="Forward to CarPlay / Android Auto: None"/>
-          <button id="974" action="975" model="976" text="Color scheme: Automatic"/>
+          <button id="974" action="975" model="976" text="Color scheme: Automatic (Low Beam)"/>
           <!-- nbt_decoder's trip box on the right (the default) or the left, clear of the phone's navigation bar -->
           <button id="1011" action="1012" model="1013" text="Trip / Vehicle overlay position: Right"/>
           <!-- a gauge (user 2026-12-08): -24 .. +24 dB in 3 dB steps, live preview via changeAction 1111, text by value -->
@@ -565,9 +571,10 @@
         <components>
           <!-- the question of Advanced's row again, grey (user 2026-12-06) -->
           <label id="1007" model="1008" text="Color scheme"><properties><property id="1" value="false"/><property id="2" value="false"/></properties></label>
-          <radiobutton id="978" action="981" model="984" text="Automatic"/>
-          <radiobutton id="979" action="982" model="985" text="Day"/>
-          <radiobutton id="980" action="983" model="986" text="Night"/>
+          <radiobutton id="2030" action="2034" model="2038" text="Automatic (Low Beam)"/>
+          <radiobutton id="2031" action="2035" model="2039" text="Automatic (Parking Light) *"/>
+          <radiobutton id="2032" action="2036" model="2040" text="Day"/>
+          <radiobutton id="2033" action="2037" model="2041" text="Night"/>
         </components>
       </hmiState>
       <!-- the trip box's side (2026-12-06): radiobuttons as the other selection pages -->

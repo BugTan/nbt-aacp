@@ -148,7 +148,10 @@ struct Choice { const char* file; const char* name; int n, def; unsigned firstAc
 const char* const kOpenValues[]={"never","startup","always"};                       // nbt_knob (openMode)
 const char* const kGainValues[]={"-24","-21","-18","-15","-12","-9","-6","-3","0","3","6","9","12","15","18","21","24"}; // dB
 const char* const kSideValues[]={"auto","left","right"};                            // native_service (drive_side)
-const char* const kSchemeValues[]={"auto","day","night"};                           // patch 57: night mode
+// patch 57: night mode; aa_video_capture.cpp car_night, cp_airplay.c night_wanted and hud_modern_3d.hpp selectTheme take
+// "day" / "night" and any other word as Automatic (the headlights); "auto-parking" also has the plugin fold the parking
+// lights in (kSchemeChoice)
+const char* const kSchemeValues[]={"auto","auto-parking","day","night"};
 const char* const kOverlayValues[]={"right","left"};                                // nbt_decoder: the trip box
 const char* const kAudioSourceValues[]={"f3","f6"};                                 // native_service (audio_source_f6)
 const char* const kSpeedValues[]={"off","both","cluster","hud"};                    // nbt_cluster: where the speed sign shows
@@ -156,20 +159,24 @@ const char* const kHudTopValues[]={"street","eta-dist","eta-time","off"};       
 const char* const kVolumeValues[]={"bmw","compact","off"};                          // nbt_decoder: the volume popup
 const Choice kChoices[]={{"open-on-connect","Open when connected",3,1,917,920,912,81,kOpenValues},
                          {"drive-side","Driver side",3,0,968,971,963,93,kSideValues},
-                         {"color-scheme","Color scheme",3,0,981,984,976,96,kSchemeValues},
+                         {"color-scheme","Color scheme",4,0,2034,2038,976,217,kSchemeValues},
                          {"decoder.altoverlay","Trip / Vehicle overlay",2,0,1018,1020,1013,140,kOverlayValues},
                          {"audio-source","Audio source",2,0,1126,1128,1120,192,kAudioSourceValues},
                          {"decoder.speedlimit","Phone map speed limit",4,0,2022,2026,2011,198,kSpeedValues},
                          {"hud-top-mode","HUD top line",4,0,3413,3417,3405,207,kHudTopValues},
                          {"decoder.volpill","Volume display",3,0,3505,3508,3502,212,kVolumeValues}};
 const int kChoiceCount=sizeof(kChoices)/sizeof(kChoices[0]);
-const int kChoiceSlots=3+3+3+2+2+4+4+3;
+const int kChoiceSlots=3+3+4+2+2+4+4+3;
 // "Volume display" (2026-12-19, in place of the checkbox "Show volume changes in CarPlay / Android Auto", action 724):
 // BMW (the stock popup, no file), Compact (decoder.volpill: PR 148's top pill) or Off (decoder.novolume), page 64.
 // Two files, not one with the value: nbt_decoder reads each (every second), and an install that had the checkbox
 // unticked (decoder.novolume) shows Off. choiceGet / choiceSet keep exactly one of them (or none).
 const int kVolumeChoice=7;   // its index in kChoices
 const int kSpeedChoice=5;   // its index in kChoices
+// "Color scheme" (Features, page 49): Automatic (Low Beam) (no file), Automatic (Parking Light) *, Day, Night. Its
+// second option (auto-parking) is Automatic with the parking lights counted as the headlights (aa_entry_plugin.cpp
+// CdsSubscribe, night_lights.hpp); four options since 2026-12-19, so new ids (actions 2034.., models 2038.., texts 217..)
+const int kSchemeChoice=2, kSchemeParking=1;   // its index in kChoices, the parking option's index
 // "Audio source" (Advanced, 2026-12-13; page 57): F3 (iDrive's Online Entertainment 1, input_multich_0, the default)
 // or F6 (Online Entertainment 2, input_stereo_1, as until 2026-12-06), so a car without sound on F3 can try F6.
 // native_service reads the package file audio-source once at its start (so: * after a reboot). With F6 this plugin
