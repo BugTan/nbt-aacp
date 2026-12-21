@@ -229,7 +229,7 @@ Options marked **\*** only take effect after the NBT reboots (**Advanced** > **R
 |---|---|---|
 | Wireless CarPlay / Android Auto | No cable: the phone connects over a USB Wi-Fi stick or the head unit's own Wi-Fi module ([docs/WIRELESS-LOCAL-WIFI.md](docs/WIRELESS-LOCAL-WIFI.md)). Off: neither is used, and an iPhone on the cable is no longer offered wireless CarPlay. A bridge board or a wireless adapter is not affected. | On |
 | Use the head unit's own Wi-Fi | Wireless without a USB Wi-Fi stick. Needs the car's Wi-Fi antenna. | Off |
-| Android Auto instead of CarPlay | Wireless Android Auto instead of wireless CarPlay, from the next wireless session. A test: the phone needs Android Auto's *Start head unit server* ([docs/WIRELESS-ANDROID-AUTO.md](docs/WIRELESS-ANDROID-AUTO.md)). | Off |
+| Android Auto instead of CarPlay | Wireless Android Auto instead of wireless CarPlay, from the next wireless session. A test: a phone paired with the car over Bluetooth connects by itself, else with Android Auto's *Start head unit server* ([docs/WIRELESS-ANDROID-AUTO.md](docs/WIRELESS-ANDROID-AUTO.md)). | Off |
 
 **Sound**
 
