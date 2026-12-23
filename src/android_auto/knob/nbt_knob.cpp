@@ -3304,7 +3304,6 @@ void sendHmiKey(nbt::most::Client& most, uint8_t bit, const char* what);
 uint8_t g_rekeyBit = 0;          // under g_backMx: the hard key's sensor bit (MENU 01, BACK 02)
 const char* g_rekeyName = "";
 long long g_rekeyAt = 0;
-long long g_rekeyReadyAt = 0;
 bool g_rekeyReady = false;       // under g_backMx: the plugin answered (normal view), the key can go
 // MENU (2026-11-28, second try): the full screen page keeps it from iDrive too, and iDrive acts on MENU on the press.
 // The first try sent MENU again while the driver still held it, and iDrive did nothing (guess: a second press while
@@ -3353,14 +3352,12 @@ void tuiKeysIfNeeded(nbt::most::Client& most) {
     if (flagHas("/fs/ram3/nbt-aa-rekey") && unlink("/fs/ram3/nbt-aa-rekey") == 0) {
         pthread_mutex_lock(&g_backMx);
         const bool fresh = g_rekeyBit && nowMs() - g_rekeyAt < 3000;
-        if (fresh) { g_rekeyReady = true; g_rekeyReadyAt = nowMs(); } else g_rekeyBit = 0;
+        if (fresh) g_rekeyReady = true; else g_rekeyBit = 0;
         pthread_mutex_unlock(&g_backMx);
         if (!fresh) printf("[Knob] rekey asked, but no key for iDrive in the last 3 s\n");
     }
     pthread_mutex_lock(&g_backMx);
-    const long long now = nowMs();
-    if (!g_rekeyReady || now - g_rekeyReadyAt < 150 ||
-        (g_rekeyBit == 0x01 && g_menuHeld && now - g_rekeyAt < 3000)) {
+    if (!g_rekeyReady || (g_rekeyBit == 0x01 && g_menuHeld && nowMs() - g_rekeyAt < 3000)) {
         pthread_mutex_unlock(&g_backMx);
         return;
     }

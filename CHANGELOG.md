@@ -20,6 +20,8 @@ Settings > About shows it for each slot.
 - "Always resume playback when displaying the image" is off by default (its file is now `resume-back`, there when
   ticked; a ticked box of before has to be ticked again): host.
 - A selection page (the overlay's, the driver side's, ...) stays after a choice; BACK leaves it: not tried.
+- A long BACK (or the menu entry) shows CarPlay / Android Auto at once again: the second in which the picture stays
+  behind iDrive's window is only for a popup that leaves; the 150 ms wait before a key goes to iDrive is out: emulator.
 - Settings: no widget setting of ours in the lists any more: those have other numbers on other software, and the rows
   were unreadable on G14024I (BainHAMMER, discussion 249). A row with its value is the car's plain list, name and value
   as two columns, no box; an option page's two-line rows are BMW's own row, by its name, where the car has it. Emulator.
