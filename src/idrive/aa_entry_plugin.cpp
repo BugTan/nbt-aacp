@@ -555,7 +555,7 @@ static StartMenu g_startMenu;
 // other request (start at boot, calls, NAV, the parking return) is still ignored without a session.
 const char* const kShowRequest="/fs/ram3/nbt-aa-show";
 const char* const kKeysHeld="/fs/ram3/nbt-aa-keys-held";    // for nbt_knob: iDrive does not get a forwarded key (keysEvent)
-const char* const kTelIdrive="/fs/ram3/nbt-aa-tel-idrive";  // nbt_knob: a telephone is connected in iDrive, TEL is iDrive's during CarPlay
+const char* const kTelIdrive="/fs/ram3/nbt-aa-tel-idrive";  // nbt_knob: a telephone is connected in iDrive, TEL is iDrive's
 const char* const kRedirect="/fs/ram3/nbt-aa-redirect";   // nbt_knob: a redirected key, "<key> front|hidden" (redirectJump)
 static long long g_keyHeldMs=0;                           // when keysEvent last kept one from iDrive: no jump of its own then
 // Early start (2026-11-17): car log of 2026-11-17 - nothing post()ed ran before the page was first opened (the HMI calls
@@ -3544,7 +3544,7 @@ static void keysEvent(void* self,const unsigned char* event){
     const unsigned key=*(const unsigned*)(event+0x10);
     if(event[0x14]&&!event[0x1c]){
         const int row=key==4?0:key==6?1:key==7?2:-1;   // iDrive's MEDIA, TEL, NAV; the rows of kForwards
-        held=row>=0&&g_keysRunning&&forwardTicked(row)&&(row!=1||telToPhone(g_phoneKind==2,access(kTelIdrive,F_OK)==0))?key:0;
+        held=row>=0&&g_keysRunning&&forwardTicked(row)&&(row!=1||access(kTelIdrive,F_OK)!=0)?key:0;
         if(held){g_keyHeldMs=now_ms();plog("forwarded key kept from iDrive: Forward buttons' row",row);}
     }
     if(key!=held)((void(*)(void*,const unsigned char*))(unsigned long)g_keys.handler)(self,event);

@@ -52,11 +52,6 @@ int main()
     c.now++;
     check(!callCovers(c), "our page not back by the limit: iDrive's page shows");
 
-    check(telToPhone(false, true), "TEL, Android Auto, phone also in iDrive: the phone's dialer");
-    check(telToPhone(false, false), "TEL, Android Auto only: the phone's dialer");
-    check(telToPhone(true, false), "TEL, CarPlay only: the phone's dialer");
-    check(!telToPhone(true, true), "TEL, CarPlay, phone in iDrive: iDrive's Telephone menu");
-
     printf("\n%d/%d checks passed\n", g_checks - g_fail, g_checks);
     return g_fail ? 1 : 0;
 }

@@ -35,9 +35,4 @@ inline bool callCovers(const CallCover& c)
     return c.callUp || c.overAa ? c.overAa : c.callNow;
 }
 
-// TEL goes to the phone's own dialer. With Android Auto always; with CarPlay only while no telephone is connected in
-// iDrive (its Telephone menu is that phone's then). nbt_knob and the plugin decide alike: the plugin keeps the key from
-// iDrive, nbt_knob sends it to the phone.
-inline bool telToPhone(bool carPlay, bool idriveTelephone) { return !carPlay || !idriveTelephone; }
-
 #endif
