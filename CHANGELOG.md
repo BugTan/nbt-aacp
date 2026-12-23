@@ -6,6 +6,9 @@ Settings > About shows it for each slot.
 
 ## Unreleased (fork valinet/nbt-android-auto)
 
+- Android Auto with the phone also on the car's Bluetooth telephone: iDrive's call screen no longer shows for a few
+  seconds when a call starts, Android Auto's picture stays in front while its page is brought back under it: host (the
+  decision only), not tried in the car.
 - Developer Options > "Enable SSH and SFTP on port 8000": SSH, `scp` and SFTP on the web interface's port, with its
   user and password, as root. `nbt_remote` tells an SSH client from a browser by the connection's first bytes and gives
   it to Dropbear 2026.95, started for that connection alone; files go through OpenSSH 10.6p2's `sftp-server`. Both are

@@ -25,6 +25,7 @@
 // TextID(unsigned) = ID(id, 0x28) (libCoreFramework.A.so); focusEvent/parentId are known to this HmiMain3D.
 #include "nbt_image_abi.hpp"
 #include "pdc_state.hpp"
+#include "call_cover.hpp"
 #include "vehicle_feed.hpp"
 #include "dr_page.hpp"
 #include "oe_probe.hpp"
@@ -798,8 +799,31 @@ bool telModeOff() {   // /fs/ram3/nbt-cp-bt-mode "off" (boot.sh): the CarPlay-on
 }
 long long g_callStartMs=0,g_callEndMs=0,g_callShowMs=-100000,g_driverLeftMs=-100000,g_callShowAtMs=0,g_lostSinceMs=0;
 bool g_callUp=false,g_callOverAa=false;
+// Android Auto's picture kept in front of iDrive's call screens until our page is back (call_cover.hpp). g_covering: it is
+long long g_callTryMs=0;   // the loss of focus the early show request was sent for
+long long g_callInfoMs=0;  // communication.currentCallInfo changed
+bool g_covering=false;
+CallCover callState(bool running,bool focused) {
+    CallCover c;
+    c.running=running;c.android=g_phoneKind==1;c.camera=g_pdcActive;c.focused=focused;
+    c.leaveKey=access(kLeave,F_OK)==0;c.callNow=access(kCall,F_OK)==0;
+    c.callUp=g_callUp;c.overAa=g_callOverAa;c.infoMs=g_callInfoMs;
+    c.now=now_ms();c.lostMs=g_lostSinceMs;c.driverLeftMs=g_driverLeftMs;
+    return c;
+}
+bool callCover(bool running,bool focused) { return callCovers(callState(running,focused)); }
 bool onCallInfo(void*,const bmw::BasicString<unsigned short>&){
+    g_callInfoMs=now_ms();
     plog("CDS communication.currentCallInfo changed",0);
+    if(g_lostSinceMs&&access(kHidden,F_OK)==0){   // iDrive's call screen came just before: the picture back at once
+        bool running=false;
+        readStatus(&running);
+        if(callCover(running,false)){
+            unlink(kBehind);   // while hidden: not in front before it is taken from behind
+            unlink(kHidden);
+            plog("call: iDrive's call info changed as our page lost the focus, Android Auto's picture over it, ms after",(int)(g_callInfoMs-g_lostSinceMs));
+        }
+    }
     return true;
 }
 // Trip computer box (user 2026-11-23: a box over Android Auto instead of iDrive's split screen; nbt_decoder draws it).
@@ -1695,6 +1719,8 @@ public:
         plog(focused?"hold focus 1, level":"hold focus 0, level",(int)s->idx);
         e->target.start();
         if(focused){
+            if(g_covering){g_covering=false;plog("call: our page back under the picture, ms after it lost the focus",(int)(now_ms()-g_lostSinceMs));}
+            g_lostSinceMs=0;
             // back on CarPlay / Android Auto during a call (user 2026-12-01: the driver's own way back, the menu entry or a
             // long BACK, after an iDrive key had ended it for this call, or a call that began in iDrive): iDrive's call
             // screens are sent back again from now on, as for a call that began over CarPlay / Android Auto
@@ -1732,13 +1758,14 @@ public:
         }
         else {
             if(!e->holdFocused()){
+                if(!g_lostSinceMs)g_lostSinceMs=now_ms();
                 if(!e->menuMask)g_lumLeftMs=now_ms();
                 g_lastScreenClear.lost(now_ms());   // kLastOnAa off in 3 s, unless switching off
             }
             if(access(kHidden,F_OK)!=0)g_aaLeftMs=now_ms();   // lost the focus with the picture on screen
             if(redirectJump(e))return true;   // iDrive's jump after a redirected key: BACK at once (see kRedirect)
             // not where the picture comes straight back over iDrive's page: a show request, a call's screens
-            if(now_ms()>=e->showUntilMs&&!g_callUp&&!g_cs.on&&!g_phoneJumpFromMs)e->behind(e->holdVisible());
+            if(now_ms()>=e->showUntilMs&&!g_callUp&&!g_cs.on&&!g_phoneJumpFromMs&&!callCover(e->running,e->holdFocused()))e->behind(e->holdVisible());
             e->check(150);             // decide after the HMI has finished its transition (see Checker)
         }
         return true;
@@ -1771,7 +1798,7 @@ public:
         plog(visible?"hold visible 1, level":"hold visible 0, level",(int)s->idx);
         if(e->holdFocused())return true;
         if(visible){readStatus(&e->running);e->holdLines(e->running);}   // coming back: its focus follows up to 0.5 s later (car 2026-12-22)
-        e->behind(visible);
+        if(!callCover(e->running,false))e->behind(visible);
         return true;
     }
 };
@@ -1940,11 +1967,29 @@ void TargetPoll::run() {
                 g_callStartMs=now;
                 g_callOverAa=running&&(access(kHidden,F_OK)!=0||now-g_aaLeftMs<3000);
                 if(g_callOverAa)plog("call over Android Auto: iDrive's call screens are sent back until 6 s after it",0);
+                if(access(kHidden,F_OK)==0&&callCover(running,e->holdFocused())){   // its screen or popup came first
+                    e->behind(false);
+                    if(unlink(kHidden)==0)plog("call: iDrive's call screen came first, Android Auto's picture over it again",0);
+                }
             }
             else g_callEndMs=now;
         }
         if(running&&!e->holdFocused()){if(!g_lostSinceMs)g_lostSinceMs=now;}
         else g_lostSinceMs=0;
+        if(g_covering&&access(kLeave,F_OK)==0){g_driverLeftMs=now;e->check(10);}   // the driver's own key: no change of focus brings the Checker
+        {   // the picture over iDrive's call screen (call_cover.hpp)
+            const bool cover=access(kHidden,F_OK)!=0&&callCover(running,e->holdFocused());
+            if(cover!=g_covering){
+                g_covering=cover;
+                if(!cover&&!e->holdFocused())touch(kHidden);   // too long, or iDrive's by the driver's choice
+                plog(cover?"call: Android Auto's picture stays over iDrive's call screen":"call: the picture no longer covers iDrive (no call, too long or the driver's key)",0);
+            }
+            if(cover&&callKnown(callState(running,false))&&g_callTryMs!=g_lostSinceMs&&now-g_lostSinceMs>=kCallTryMs){
+                g_callTryMs=g_lostSinceMs;
+                touch(kShowRequest);
+                plog("call: our page asked for under the picture (show request)",0);
+            }
+        }
         {
             char pb[8]={0};
             const int pfd=open(kPhoneBack,O_RDONLY);
@@ -2009,7 +2054,7 @@ void TargetPoll::run() {
             else if(!g_callUp&&now-g_callEndMs>6000){g_callOverAa=false;plog("call screens: over",0);}
             else if(running&&!g_pdcActive&&g_lostSinceMs&&now-g_lostSinceMs>=kCallMenuAfterMs&&now-g_callShowMs>=3000){
                 g_callShowMs=now;
-                touch(kHidden);   // the call screen is on screen
+                if(!g_covering)touch(kHidden);   // the call screen is on screen
                 unlink(kLeave);
                 int fd=open("/fs/ram3/nbt-aa-hmi-key",O_WRONLY|O_CREAT|O_TRUNC,0644);
                 if(fd>=0){write(fd,"01\n",3);close(fd);}
@@ -2143,6 +2188,11 @@ void Checker::run() {
         e->showHold("check: focus taken after a show request (NAV: iDrive navigation) -> hold");
         return;
     }
+    if(callCover(e->running,false)){   // iDrive's call screen: the picture stays over it (TargetPoll brings our page back)
+        g_covering=true;
+        plog("check: iDrive's call screen, Android Auto's picture stays");
+        return;
+    }
     plog("check: page left");
     touch(kHidden);                                        // the page was left: hide the picture
 }
@@ -2157,6 +2207,9 @@ void RedirectCheck::run() {
 void Verifier::run() {
     pending=false;
     if(!e||e->stopping||!e->app||e->holdFocused())return;
+    bool running=false;
+    readStatus(&running);
+    if(callCover(running,false)){plog("verify: our page not back yet, the picture stays over iDrive's call screen");return;}
     plog("verify: no hold state focused -> hide");
     touch(kHidden);
 }
