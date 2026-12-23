@@ -320,6 +320,10 @@ switched on.
 - Save logs also takes `wifi.log`, `iapgate.log`, the watchdog report and the newest freeze snapshots, and its ZIP
   appears under its name only when it is complete.
 - The current offered to the iPhone and its power updates are in the log; times on the cluster's arrow lines.
+- The logs can't fill the head unit's RAM disk any more (reported and first solved by simex31, PR 205): once half of
+  its 35 MB are used they are cut to 8 MB, a normal drive writes about 1 MB an hour. When a program keeps repeating an
+  error, its own log loses the middle. Persistent logs stay under 20 MB during a session too. `nbt-cluster.log` no
+  longer has two lines for every drawing command (573 of 586 KB on an hour's drive).
 
 **For people who build it**
 

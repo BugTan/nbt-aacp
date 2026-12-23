@@ -103,8 +103,10 @@ bool Client::send(const Msg& msg) {
     std::vector<uint8_t> body = buildMessage(m);
     p.insert(p.end(), body.begin(), body.end());
     while (p.size() % 4) p.push_back(0);
-    printf("[MOST] TX %04X->%04X %02X/%02X fkt=%03X op=%X tx=%u var=%u/%u tag=%u len=%u\n", m.src, m.dst, m.fblock, m.inst,
-           m.fkt, m.opType, m.txType, m.varTag, m.varVal, m.hdrTag, (unsigned)m.data.size());
+    // not the cluster's drawing commands (82): thousands an hour while guiding, 98 % of nbt-cluster.log (car 2026-12-23)
+    if (m.fblock != 0x82 || rawLog_)
+        printf("[MOST] TX %04X->%04X %02X/%02X fkt=%03X op=%X tx=%u var=%u/%u tag=%u len=%u\n", m.src, m.dst, m.fblock, m.inst,
+               m.fkt, m.opType, m.txType, m.varTag, m.varVal, m.hdrTag, (unsigned)m.data.size());
     return dsi_.sendRequest(kReqProcessMessage, p);
 }
 

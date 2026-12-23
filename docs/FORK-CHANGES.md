@@ -238,11 +238,18 @@ The head unit restarted on 2026-12-07 (a crash of the NVIDIA graphics driver, se
   turns the package's `logs` over into `logs.prev` first (until then after native_service had started) and, with
   `session-logs`, has native_service (`NBT_AA_LOG_DIR`) write the session programs' logs (`carplay-N`, `nbt_decoder-N`,
   `capture-N`, `decoder-N`, `hwvideo-N`) and native.log straight into `logs`, line by line, so they reach a crash
-  (the file system holds back about the last 2 s). Before each session log is opened, `logs` and `logs.prev` are
-  kept under 20 MB: the oldest session logs go, `logs.prev`'s first, never the newest of a kind (it may still be
-  written). A CarPlay session writes about 4 KB a minute (car 2026-12-03). `/fs/ram3/nbt-aa-logging` says it runs at
+  (the file system holds back about the last 2 s). Their size: Limits below. A CarPlay session writes about 4 KB a minute (car 2026-12-03). `/fs/ram3/nbt-aa-logging` says it runs at
   this start. restart.sh's snapshot looks in both places; "Save diagnostic logs" takes `logs` and `logs.prev` as
   before. Tested on Linux (the placement, the line, the trimming) and in the emulator (the page); not car-tested.
+- **Limits** (2026-12-23; the problem and a first solution are simex31's, PR 205): `/fs/ram3` is 35 MB and iDrive uses
+  it too. With every status report (2 s) native_service looks whether half of it is used. Only then it adds up the logs
+  of a folder (`log_limit`): 6 MB in its own, 2 MB for `/fs/ram3/nbt-*.log`; with persistent logging always, 10 MB in
+  that folder. A normal drive writes about 1 MB an hour, so nothing is touched. Over the limit the biggest log keeps
+  its first 16 KB (what wrote it, how it started) and its newest lines, up to a quarter of the limit, with `=== N KB
+  cut out here` between. Whoever writes a log has it open for appending, so it goes on at the new end. The names of the
+  session logs start over after 20 sessions. No line any more for each drawing command to the cluster, and one in 5 s
+  for pictures the car refuses (the statistics line counts them). Host test `test_ram_logs_host.c`; in the emulator on
+  the car's own `/fs/ram3` driver, filled up completely; not yet car-tested.
 - **Copies when the state changes** (persistent logging off): CarPlay's logs (`carplay-N`, `nbt_decoder-N`) are copied
   to `logs` as `carplay-last.log` / `nbt_decoder-last.log` too; until 2026-12-07 only Android Auto's were, so nothing of
   a CarPlay session was kept.

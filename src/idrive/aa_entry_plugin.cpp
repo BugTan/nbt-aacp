@@ -411,13 +411,10 @@ void* provenThread(void*) {
 long now_s() { struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return (long)t.tv_sec; }
 bool decoderMode() { return access("/fs/ram3/nbt-aa-native/decoder.mode",F_OK)==0; }   // the picture is nbt_decoder's
 long long now_ms() { struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return (long long)t.tv_sec*1000+t.tv_nsec/1000000; }
-// small diagnostic log (car 2026-11-07: after a while MENU no longer left Android Auto); bounded to 64 KB
+// small diagnostic log (car 2026-11-07: after a while MENU no longer left Android Auto); native_service keeps it short (log_limit)
 void plog(const char* what,int a=0) {
     const char* const path="/fs/ram3/nbt-aa-plugin.log";
-    struct stat st;
-    int flags=O_WRONLY|O_CREAT|O_APPEND;
-    if(stat(path,&st)==0&&st.st_size>65536)flags=O_WRONLY|O_CREAT|O_TRUNC;
-    int fd=open(path,flags,0644);
+    int fd=open(path,O_WRONLY|O_CREAT|O_APPEND,0644);
     if(fd<0)return;
     struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t);
     /* snprintf returns the untruncated length: clamp to buffer size and keep the trailing newline */
@@ -432,6 +429,7 @@ void plog(const char* what,int a=0) {
     for(unsigned k=0;k<sizeof kKeep/sizeof kKeep[0];++k){
         if(strncmp(what,kKeep[k],strlen(kKeep[k]))!=0)continue;
         const char* const keep="/var/opt/hmi/data/rw/NbtAndroidAutoRT/lum.log";
+        struct stat st;
         int kf=O_WRONLY|O_CREAT|O_APPEND;
         if(stat(keep,&st)==0&&st.st_size>32768)kf=O_WRONLY|O_CREAT|O_TRUNC;
         const int kfd=open(keep,kf,0644);
