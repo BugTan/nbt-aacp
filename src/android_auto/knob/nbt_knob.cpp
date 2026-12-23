@@ -130,6 +130,7 @@
 #include "bt_user.hpp"
 #include "touchpad.hpp"
 #include "../nbt_devices.h"
+#include "../../idrive/call_cover.hpp"
 #define printf stamped
 
 namespace {
@@ -1669,7 +1670,7 @@ const char* const kTelToCp = "/var/opt/hmi/data/rw/NbtAndroidAutoRT/tel-to-carpl
 const char* const kRedirect = "/fs/ram3/nbt-aa-redirect";   // "<key> front|hidden": for the plugin
 // the plugin's: it keeps a forwarded key from iDrive (aa_entry_plugin.cpp, keysEvent), so there is no jump
 const char* const kKeysHeld = "/fs/ram3/nbt-aa-keys-held";
-const char* const kTelIdrive = "/fs/ram3/nbt-aa-tel-idrive";   // for the plugin: a telephone in iDrive, TEL is iDrive's
+const char* const kTelIdrive = "/fs/ram3/nbt-aa-tel-idrive";   // for the plugin: a telephone in iDrive, TEL is iDrive's during CarPlay
 struct RedirectState { bool active; const char* key; long long t0, backAt; unsigned changes0, s0; bool backSent; };
 RedirectState g_rd = {false, "", 0, 0, 0, 0, false};   // under g_scrMx
 pthread_mutex_t g_scrMx = PTHREAD_MUTEX_INITIALIZER;
@@ -3506,13 +3507,13 @@ void onKnob(const nbt::car::CcsEvent& ev, void*) {
     }
     // "Forward to CarPlay / Android Auto" (see redirectKey): the controller's MEDIA, TEL (bit 40, "MAP" in
     // ccs_decoder's names; car 2026-12-03: on this controller the key after NAV is TEL, the one called COM is RADIO;
-    // forwarded only when no telephone is connected in iDrive) and NAV open the phone's own app instead of iDrive's
+    // during CarPlay only when no telephone is connected in iDrive: telToPhone) and NAV open the phone's own app instead of iDrive's
     if (!ev.keycode && ev.kind == 1 && ev.down && !ev.cancel) {
         if (!strcmp(ev.what, "MEDIA") && access("/var/opt/hmi/data/rw/NbtAndroidAutoRT/media-to-phone", F_OK) == 0 &&
             redirectKey("MEDIA", nbt::AAK_MEDIA)) return;
         if (!strcmp(ev.what, "MAP") && access(kTelToCp, F_OK) == 0) {
-            if (idriveTelephoneConnected()) {
-                printf("[Forward] TEL: telephone connected in iDrive (%d/%d), leaving TEL to iDrive\n",
+            if (!telToPhone(carPlaySession(), idriveTelephoneConnected())) {
+                printf("[Forward] TEL: CarPlay, telephone connected in iDrive (%d/%d), leaving TEL to iDrive\n",
                        (int)g_telLive[1], (int)g_telLive[2]);
             } else if (redirectKey("TEL", nbt::AAK_TEL)) {
                 return;

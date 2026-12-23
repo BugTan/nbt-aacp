@@ -135,6 +135,10 @@ Android Auto is on screen, or left it less than 3 s before, is over Android Auto
 page losing the focus for 1 s is one of iDrive's call screens; iDrive ignores our focus events while it is up, so
 `nbt_knob` sends one NAV to iDrive (as the driver's NAV, which worked) and the show request follows (at most every
 3 s). An iDrive key leaves iDrive on screen for the rest of the call.
+With Android Auto its picture stays in front meanwhile (`src/idrive/call_cover.hpp`), so iDrive's call screen is not
+seen: our page is asked for 0.4 s after it lost the focus, then with MENU as above. Until it is back the controller also
+reaches iDrive's page under the picture; after 10 s without it iDrive's page is shown. Plugin log: `call: ...`. Not
+car-tested.
 
 | Function | How |
 | --- | --- |

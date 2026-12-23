@@ -128,7 +128,7 @@ const int kBoxCount=sizeof(kBoxes)/sizeof(kBoxes[0]);
 // "Forward buttons" (page 50): a list, each row a tick of its own (its flag there: ticked), its name and what it does
 struct Forward { Flag flag; const char* title; const char* about; };
 const Forward kForwards[]={{kFlagMediaPhone,"MEDIA button","Opens current music app"},
-                           {kFlagTelCp,"TEL button","Opens the phone's dialer app when no phone in iDrive"},
+                           {kFlagTelCp,"TEL button","Opens the dialer (CarPlay: when no phone in iDrive)"},
                            {kFlagNavPhone,"NAV button","Opens current navigation app"},
                            {kFlagPushHome,"Controller long press","Opens home screen in CarPlay / Android Auto"}};
 const int kForwardCount=sizeof(kForwards)/sizeof(kForwards[0]);
