@@ -179,7 +179,9 @@ const unsigned kHoldStatusModel=761, kHoldPadFirst=70;
 // characters lost its start (iDrive shows the end of a label too long for it), 31 did not; 30 leaves room for wide
 // letters.
 const unsigned kStatusLabel=41, kStepLabel=1084, kStepModel1=1086, kStepModel2=1087, kStepWidth=30, kHoldPad=30;
-const unsigned kTuiSeeThrough=49;  // TERMINALUI_VIDEMODEVISIBLE: the page's layer for a video behind iDrive's window (rules_patch.hpp)
+// TERMINALUI_VIDEMODEVISIBLE: the page's layer for a video behind iDrive's window (rules_patch.hpp). The plugin
+// interface's own number, 49 in HmiMain3D B13322A, G14024I and H14163B alike (the case of its log text, 2026-12-23).
+const unsigned kTuiSeeThrough=49;
 const char* const kStepFile="/fs/ram3/nbt-aa-step";
 const unsigned kHoldPadOf[]={2,3,4,5,6,7,8,9,46};
 unsigned holdText(unsigned text) {
@@ -213,7 +215,7 @@ unsigned holdText(unsigned text) {
 //       nbt_remote or ends it; Hide image; software decoding and 30 FPS, after a reboot; Android Auto DPI, a gauge,
 //       kDpi; rounded corners; Favourites first), Reset (44: every setting to its default, no device used),
 //       Reboot (33 / 34), About (52: the slots, Reboot and use slot B / A, 53)
-//   A row with a value is a list of one row, drawn with its value in a box by our rule (rulesLink); its push opens
+//   A row with a value is a list of one row, drawn as two plain columns (no rule of ours); its push opens
 //   the selection page (choiceRowAction), a list of the options (choiceTable, choiceListAction). The device lists are lists with a tick as their first column (deviceTable).
 // Checkboxes are raActions (PluginApp::addHandler(action, delegate)): the plugin flips the flag file and sets the
 // raBoolModel. Flags are read live by their users (native_service before every connection, nbt_knob on every BACK,
@@ -266,18 +268,12 @@ const struct { unsigned state; const char* name; } kPages[]={{65,"connections fo
     {73,"manage usb devices focus"},{71,"wireless devices focus"},{50,"forward buttons focus"},{78,"overlay info focus"}};
 const int kPageCount=sizeof(kPages)/sizeof(kPages[0]);
 const unsigned kUsbPageBit=kPageBit<<7, kForgetPageBit=kPageBit<<8, kBtPageBit=kPageBit<<9, kForwardPageBit=kPageBit<<10, kOverlayPageBit=kPageBit<<6;
-// The ticks of the device lists: iDrive's own checkbox pictures (PreinstImageID; the values of the widget
-// checkablebutton2d in this firmware's /opt/hmi/data/ro/common/view/views.pbvs, emulator 2026-12-21). Not checked on
-// another firmware version: there a row may show another picture or none (its text and its push are not affected).
-const unsigned kTickOn=62743, kTickOff=62740;
-// The mark of a selection page's chosen option: the check mark iDrive's own selection lists show (their widgets'
-// CheckIcon in the same file), and its empty picture for the others.
-const unsigned kMarkOn=58527, kMarkOff=62332;
-// The box around a row's value: its left, middle and right picture (BackgroundDefaultL / M / R of the widget
-// lista1_language2d in the same file). On a firmware with other ids the box looks different or is not there.
-const unsigned kBoxPicture=58024;
-bool g_rulesOurs=false;   // rulesLink(): our rules are in use
-bool g_seeThrough=false;  // and the one of our page is among them: kTuiSeeThrough shows a window behind iDrive's
+// The ticks of the lists: iDrive's own checkbox pictures (PreinstImageID), and the check mark of a selection page's
+// chosen option with its empty picture. rulesLink() reads them from the car's widget file by the widgets' names
+// (rulespatch::tickPictures: checkablebutton2d, selectionlist2d); no number of ours (owner 2026-12-23). 0: none.
+unsigned g_tickOn=0, g_tickOff=0;
+unsigned g_markOn=0, g_markOff=0;
+bool g_seeThrough=false;  // rulesLink(): our page's rule is ours, kTuiSeeThrough shows a window behind iDrive's
 const unsigned kListenButton=828, kPropEnabled=1, kPropVisible=3;
 // OPTION in Android Auto / CarPlay (user 2026-11-28): the hold state's optionComponents (XML), iDrive's own option
 // panel, titled by model 759, with only Settings (829 -> page 40). Car 2026-11-28: a focus event to page 40 on OPTION
@@ -1146,16 +1142,13 @@ public:
         if(menuMask&kForgetPageBit)usbRows(true,force);
         if(menuMask&kBtPageBit)btRows(force);
     }
-    // a row with a value: its list of one row, the name and what is chosen, drawn in a box at the right with our rule
-    // (rulesLink: the name, the box's three pictures, the value); without it as two plain columns
+    // a row with a value: its list of one row, the name and what is chosen, as two plain columns
     void rowTable(const char* name,const char* value,unsigned model) {
-        const int pictures=g_rulesOurs?3:0;
-        bmw::Map<unsigned,bmw::Variant>* m=new bmw::Map<unsigned,bmw::Variant>[pictures+2];
+        bmw::Map<unsigned,bmw::Variant>* m=new bmw::Map<unsigned,bmw::Variant>[2];
         const unsigned row=0;
         m[0][row].obj=new TextCell(name);
-        for(int i=0;i<pictures;++i)m[1+i][row].obj=new PictureCell(kBoxPicture+i);
-        m[1+pictures][row].obj=new TextCell(value);
-        bmw::DataTableBase t(m,pictures+2);
+        m[1][row].obj=new TextCell(value);
+        bmw::DataTableBase t(m,2);
         app->updateModel(model,t);
     }
     // page 74's first row, drawn as those
@@ -1174,7 +1167,7 @@ public:
         shownForwards=now;
         bmw::Map<unsigned,bmw::Variant>* m=new bmw::Map<unsigned,bmw::Variant>[3];
         for(unsigned r=0;r<(unsigned)kForwardCount;++r){
-            m[0][r].obj=new PictureCell(now>>r&1?kTickOn:kTickOff);
+            m[0][r].obj=new PictureCell(now>>r&1?g_tickOn:g_tickOff);
             m[1][r].obj=new TextCell(kForwards[r].title);
             m[2][r].obj=new TextCell(kForwards[r].about);
         }
@@ -1186,7 +1179,7 @@ public:
     void choiceTable(const Choice& ch,int v) {
         bmw::Map<unsigned,bmw::Variant>* m=new bmw::Map<unsigned,bmw::Variant>[3];
         for(unsigned r=0;r<(unsigned)ch.n;++r){
-            m[0][r].obj=new PictureCell((int)r==v?kMarkOn:kMarkOff);
+            m[0][r].obj=new PictureCell((int)r==v?g_markOn:g_markOff);
             m[1][r].obj=new TextCell(ch.titles[r]);
             m[2][r].obj=new TextCell(ch.about[r]);
         }
@@ -1197,7 +1190,7 @@ public:
     void tickTable(unsigned model,const bool* on,const char text[][96],int n) {
         bmw::Map<unsigned,bmw::Variant>* m=new bmw::Map<unsigned,bmw::Variant>[2];
         for(unsigned r=0;r<(unsigned)n;++r){
-            m[0][r].obj=new PictureCell(on[r]?kTickOn:kTickOff);
+            m[0][r].obj=new PictureCell(on[r]?g_tickOn:g_tickOff);
             m[1][r].obj=new TextCell(text[r]);
         }
         bmw::DataTableBase t(m,2);
@@ -4108,21 +4101,21 @@ void StartMenu::run() {
     app->post(this,5000);
 }
 
-// Our three rules for the menu's lists (rules_patch.hpp: a row's value in a box, a device row's tick in a checkbox
-// row's place, an option's two lines) and the see-through layer of our page: the car's rules file with them is written
-// to RAM and linked over the car's path (pathmgr_symlink, as ln -sP; it lasts until the head unit restarts), before
-// iDrive reads the rules: it does so after create() (emulator 2026-12-21; the car 2026-12-22: the boxes were there).
-// Only when the file is as expected and what was written reads back the same; otherwise no link, and the lists draw
-// with iDrive's plain list rule (columns, no box). A second create() in one start reads ours through the link: nothing
-// to do.
+// Our rules for the menu's lists (rules_patch.hpp: an option's two lines) and the see-through
+// layer of our page: the car's rules file with them is written to RAM and linked over the car's path (pathmgr_symlink,
+// as ln -sP; it lasts until the head unit restarts), before iDrive reads the rules: it does so after create() (emulator
+// 2026-12-21; the car 2026-12-22). Only when the file is as expected and what was written reads back the same;
+// otherwise no link, and the lists draw with iDrive's plain list rule (columns, no box). A second create() in one start
+// reads ours through the link: nothing to do.
 const char* const kRulesFile="/opt/hmi/data/ro/app/hmigenengine/hmigen_generationrules.pbg";
+const char* const kViewsFile="/opt/hmi/data/ro/common/view/views.pbvs";   // the car's widgets by name
 const char* const kRulesOurs="/fs/ram3/nbt-aa-rules.pbg";
 unsigned char* wholeFile(const char* path,size_t* size) {
     struct stat st;
     const int fd=open(path,O_RDONLY);
     if(fd<0)return 0;
     unsigned char* d=0;
-    if(fstat(fd,&st)==0&&st.st_size>0&&st.st_size<(1<<20)&&(d=(unsigned char*)malloc((size_t)st.st_size))!=0){
+    if(fstat(fd,&st)==0&&st.st_size>0&&st.st_size<(8<<20)&&(d=(unsigned char*)malloc((size_t)st.st_size))!=0){
         size_t got=0;ssize_t n;
         while(got<(size_t)st.st_size&&(n=read(fd,d+got,(size_t)st.st_size-got))>0)got+=(size_t)n;
         if(got!=(size_t)st.st_size){free(d);d=0;}
@@ -4132,14 +4125,26 @@ unsigned char* wholeFile(const char* path,size_t* size) {
     return d;
 }
 void rulesLink() {
-    size_t n=0,back=0;
+    size_t n=0,back=0,vn=0;
+    unsigned made=0,again_made=0;
+    unsigned char* views=wholeFile(kViewsFile,&vn);
+    if(!views)plog("rules: the car's widget file cannot be read, no list rule of ours; errno",errno);
+    // 1 the checkbox, 2 the check mark: read from the car
+    const int ticks=(rulespatch::tickPictures(views,vn,"checkablebutton2d",&g_tickOn,&g_tickOff)?1:0)
+        |(rulespatch::tickPictures(views,vn,"selectionlist2d",&g_markOn,&g_markOff)?2:0);
+    plog("rules: the lists' tick pictures read from the car's widget file, which",ticks);
+    plog("rules: the checkbox picture",(int)g_tickOn);
+    plog("rules: the check mark picture",(int)g_markOn);
+    const unsigned unblocked=rulespatch::layerUnblocked(views,vn);
+    plog("rules: the layer's unblocked property in the car's widget file (0: not found, our page not see-through)",(int)unblocked);
     unsigned char* in=wholeFile(kRulesFile,&n);
-    if(!in){plog("rules: the car's file cannot be read, the lists stay plain; errno",errno);return;}
+    if(!in){free(views);plog("rules: the car's file cannot be read, the lists stay plain; errno",errno);return;}
     rulespatch::Buf out;rulespatch::bufInit(out);
-    const rulespatch::Result r=rulespatch::patch(in,n,out);
-    const bool layer=r==rulespatch::kAlready?rulespatch::hasSeeThrough(in,n):rulespatch::hasSeeThrough(out.d,out.n);
-    free(in);
-    if(r==rulespatch::kAlready){g_rulesOurs=true;g_seeThrough=layer;plog("rules: ours are there (linked before in this start)",(int)n);}
+    const rulespatch::Result r=rulespatch::patch(in,n,views,vn,unblocked,out,&made);
+    free(in);free(views);
+    // made: 2 the two-line row's rule, 4 our page see-through
+    if(r==rulespatch::kAlready){g_seeThrough=(made&rulespatch::kMadeSeeThrough)!=0;plog("rules: ours are there (linked before in this start), which",(int)made);}
+    else if(r==rulespatch::kNothing)plog("rules: this car has none of the widgets, the lists stay plain; bytes",(int)n);
     else if(r!=rulespatch::kPatched)plog("rules: the car's file is not as expected, the lists stay plain; bytes",(int)n);
     else{
         const int fd=open(kRulesOurs,O_WRONLY|O_CREAT|O_TRUNC,0644);
@@ -4147,12 +4152,12 @@ void rulesLink() {
         if(fd>=0)close(fd);
         unsigned char* again=written?wholeFile(kRulesOurs,&back):0;
         rulespatch::Buf none;rulespatch::bufInit(none);
-        const bool same=again&&back==out.n&&!memcmp(again,out.d,back)&&rulespatch::patch(again,back,none)==rulespatch::kAlready;
+        const bool same=again&&back==out.n&&!memcmp(again,out.d,back)&&rulespatch::patch(again,back,0,0,unblocked,none,&again_made)==rulespatch::kAlready&&again_made==made;
         rulespatch::bufFree(none);
         free(again);
         if(!same){unlink(kRulesOurs);plog("rules: ours could not be written to RAM, the lists stay plain; errno",errno);}
         else if(pathmgr_symlink(kRulesOurs,kRulesFile)!=0)plog("rules: no link over the car's file, the lists stay plain; errno",errno);
-        else{g_rulesOurs=true;g_seeThrough=layer;plog(layer?"rules: the car's file with ours linked over it, our page see-through; bytes":"rules: the car's file with ours linked over it, bytes",(int)out.n);}
+        else{g_seeThrough=(made&rulespatch::kMadeSeeThrough)!=0;plog("rules: the car's file with ours linked over it, which",(int)made);}
     }
     rulespatch::bufFree(out);
 }

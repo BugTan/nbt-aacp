@@ -8,8 +8,8 @@
      by the entry and by the plugin's actionEvent 785. OPTION there: Settings, page 40.
      The menu (owner 2026-12-21): Settings opens Connections (65), Display (66), Sound (67), Interaction (68),
      Navigation (58) and System (42). What each control writes: settings.hpp, devices.hpp. A row that shows its value
-     ("Layout [Full screen]") is a list of one row whose model has modelType "Language": with the plugin's rule
-     (rules_patch.hpp) iDrive draws it as Settings > Time/date draws "Time zone", the value in a box; its push (the
+     ("Layout [Full screen]") is a list of one row whose model has modelType "Language": no rule has that, so iDrive
+     draws it with its plain list, the name and the value as two columns; its push (the
      list's raAction, 4000 + 20 k + 2) has the plugin open the selection page by the action event 4000 + 20 k + 3.
      The selection page's list (4000 + 20 k + 7, its model + 8, its raAction + 9; modelType "Choice", the plugin's
      third rule): per option a row of two lines as Time/date > Time zone's, column 1 the check mark, 2 its name, 3

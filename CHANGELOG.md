@@ -20,8 +20,13 @@ Settings > About shows it for each slot.
 - "Always resume playback when displaying the image" is off by default (its file is now `resume-back`, there when
   ticked; a ticked box of before has to be ticked again): host.
 - A selection page (the overlay's, the driver side's, ...) stays after a choice; BACK leaves it: not tried.
-- Settings: the box with a row's value is at the right edge of the page instead of the middle, with room for longer
-  names and values: seen on the emulator.
+- Settings: no widget setting of ours in the lists any more: those have other numbers on other software, and the rows
+  were unreadable on G14024I (BainHAMMER, discussion 249). A row with its value is the car's plain list, name and value
+  as two columns, no box; an option page's two-line rows are BMW's own row, by its name, where the car has it. Emulator.
+- The checkbox and the check mark of the lists are read from the car's own widget file (by the widgets' names), no
+  longer fixed numbers of one software. Emulator.
+- The see-through page (popups over the picture) takes its layer property from the car's own widget file as well: the
+  fixed number was this software's, and G14024I has another one. Emulator (the number read; no session there).
 - The Bluetooth services are not renewed in the same second the paired phones are asked for: an iPhone was turned down
   then and asked again only 3 s later: host.
 - Bluetooth: an answer that comes faster than the call returns is still taken as ours. It was lost, and Android Auto's
