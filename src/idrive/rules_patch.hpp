@@ -11,8 +11,10 @@
 //     does), as Time/date > Time zone's rows.
 // No widget property of ours: their numbers differ from one software to the next (car G14024I 2026-12-23: the list
 // widget's 16 lower than on H14163B, others by other amounts; the rows built on them were unreadable there), and
-// their names are in no file of the car. So a row with its value (modelType "Language") and a ticked row ("Tick")
-// are the car's plain list (BMW's own boxed row, lista1_language2d, cuts the name and the value: owner 2026-12-23).
+// their names are in no file of the car. So a row with its value (modelType "Language") is the car's plain list
+// (BMW's own boxed row, lista1_language2d, cuts the name and the value: owner 2026-12-23).
+//   "Tick": a device list's row, the car's plain list with its picture column where iDrive's checkbox rows have
+//     theirs: two properties, their numbers read from the car's widget file (tickProps), not ours.
 // A widget is named only when the car has it: its name in the car's widget file (hasWidget). Otherwise that rule is
 // left out, and the list draws with the car's plain list rule.
 // And one change in the car's own rule for <terminalUI>, our page's type (seeThroughPage). It has BMW's see-through layer
@@ -37,6 +39,9 @@ namespace rulespatch {
 const char* const kBaseHint="HeaderAndDetail";
 const char* const kChoiceHint="Choice";              // the raListModels' modelType in NbtAndroidAuto.xml
 const char* const kChoiceWidget="listc2type2d";
+const char* const kTickHint="Tick";
+const char* const kPlainWidget="column7listrowdyn2d";
+struct Tick { unsigned margin, y; };   // tickProps()
 const int kDisplayWidth=1280, kPageBoxes=6;         // the boxes of "Layer" (2) and "Mask" (4)
 
 struct Buf { unsigned char* d; size_t n, cap; bool bad; };
@@ -130,13 +135,31 @@ inline bool renamed(const unsigned char* p,size_t n,Buf& out,const char* name) {
     }
     return names==1&&!out.bad;
 }
-inline bool component(const unsigned char* p,size_t n,Buf& out,const char* name) {
+// the plain list's widget as it is, then the two properties of a ticked row: the picture 2 from the left edge (16),
+// and at 0.70 of the row's height (0.5), where iDrive's own checkbox rows have theirs (car 2026-12-22)
+inline bool tickWidget(const unsigned char* p,size_t n,Buf& out,const Tick& t) {
+    static const unsigned char kY[4]={0x33,0x33,0x33,0x3f};   // 0.70f, little-endian
+    const unsigned char* end=p+n;Field f;int names=0;
+    while(p<end){
+        if(!next(p,end,f))return false;
+        if(f.field==1&&f.wire==2){if(!is(f,1,kPlainWidget))return false;++names;}
+    }
+    put(out,end-n,n);
+    propNum(out,t.margin,2);
+    Buf prop;bufInit(prop);
+    putNum(prop,1,t.y);putVarint(prop,2u<<3|5);put(prop,kY,4);
+    putBytes(out,16,prop.d,prop.n);
+    const bool bad=prop.bad;bufFree(prop);
+    return names==1&&!bad&&!out.bad;
+}
+// tick: the widget as tickWidget has it, else under that name
+inline bool component(const unsigned char* p,size_t n,Buf& out,const char* name,const Tick* tick) {
     const unsigned char* end=p+n;Field f;int widgets=0;
     while(p<end){
         if(!next(p,end,f))return false;
         if(f.field!=5||f.wire!=2){put(out,f.raw,f.rawLen);continue;}
         Buf w;bufInit(w);
-        const bool ok=renamed(f.data,f.len,w,name);
+        const bool ok=tick?tickWidget(f.data,f.len,w,*tick):renamed(f.data,f.len,w,name);
         putBytes(out,5,w.d,w.n);
         const bool bad=w.bad;bufFree(w);
         if(!ok||bad)return false;
@@ -157,7 +180,7 @@ inline bool hasWidget(const unsigned char* views,size_t n,const char* name) {
 // (field 1), then the widgets (field 2) in the same order; a widget's values are its field 2's fields 2: the property
 // (1) and its value, of a picture field 11 = 0x17 << 24 | the picture. Sorted by the property; BMW numbers its
 // properties by their names (PropertyNames), so their order is the same on every software. -1: not as expected.
-struct Prop { unsigned long long id, pic; bool hasPic; };
+struct Prop { unsigned long long id, pic; bool hasPic; unsigned kind; };   // kind: the value's field (6 a number, 7 a float, 11 a picture, ..)
 inline int widgetProps(const unsigned char* views,size_t n,const char* name,Prop* out,int max) {
     if(!views)return -1;
     const unsigned char *p=views,*end=views+n;
@@ -176,12 +199,13 @@ inline int widgetProps(const unsigned char* views,size_t n,const char* name,Prop
             while(r<re){
                 if(!next(r,re,h))return -1;
                 if(h.field!=2||h.wire!=2)continue;
-                Prop pr;pr.id=0;pr.pic=0;pr.hasPic=false;
+                Prop pr;pr.id=0;pr.pic=0;pr.hasPic=false;pr.kind=0;
                 bool hasId=false;
                 const unsigned char *t=h.data,*te=t+h.len;
                 while(t<te){
                     const unsigned char* was=t;
                     if(!next(t,te,v))return -1;
+                    if(v.field>2&&!pr.kind)pr.kind=v.field;
                     if(v.wire!=0)continue;
                     unsigned long long key,x;
                     if(!varint(was,te,key)||!varint(was,te,x))return -1;
@@ -212,6 +236,16 @@ inline bool tickPictures(const unsigned char* views,size_t n,const char* name,un
     }
     if(k!=7||pics[1]==pics[2])return false;
     *on=(unsigned)(pics[1]&0xffffff);*off=(unsigned)(pics[2]&0xffffff);
+    return true;
+}
+// The two properties of a ticked row (a device list: column 1 iDrive's checkbox picture), of this car's software: the
+// plain list's widget (column7listrowdyn2d) has 83 values, by name Column1Width, Column1X, Column1Y the 13th to 15th
+// (a number, two floats) and LeftMarginWidth the 77th (a number) (emulator 2026-12-24: 861 and 2088). false: not so.
+inline bool tickProps(const unsigned char* views,size_t n,Tick* t) {
+    Prop all[84];
+    if(widgetProps(views,n,kPlainWidget,all,84)!=83)return false;
+    if(all[12].kind!=6||all[13].kind!=7||all[14].kind!=7||all[76].kind!=6||all[76].id>0xffffffffull)return false;
+    t->y=(unsigned)all[14].id;t->margin=(unsigned)all[76].id;
     return true;
 }
 // The property LayerUnblocked of this car's software: BMW's layer widget (layerrectangle2d, the one of the
@@ -272,7 +306,7 @@ inline bool hasSeeThrough(const unsigned char* p,size_t n,unsigned unblocked) {
 
 // one of ours out of the car's rule: its component's widget under that name, hint as its modelType; as an entry of
 // the rules
-inline bool derive(const Field& from,const char* hint,const char* name,Buf& entry) {
+inline bool derive(const Field& from,const char* hint,const char* name,Buf& entry,const Tick* tick=0) {
     Buf ours;bufInit(ours);
     const unsigned char* r=from.data;const unsigned char* const re=r+from.len;
     Field f;int components=0,hints=0;bool ok=true;
@@ -280,7 +314,7 @@ inline bool derive(const Field& from,const char* hint,const char* name,Buf& entr
         if(!next(r,re,f)){ok=false;break;}
         if(f.field==3&&f.wire==2){
             Buf c;bufInit(c);
-            ok=component(f.data,f.len,c,name)&&!c.bad;
+            ok=component(f.data,f.len,c,name,tick)&&!c.bad;
             putBytes(ours,3,c.d,c.n);
             bufFree(c);
             ++components;
@@ -294,7 +328,7 @@ inline bool derive(const Field& from,const char* hint,const char* name,Buf& entr
 }
 
 enum Result { kPatched, kAlready, kNothing, kNotUnderstood };
-enum { kMadeChoice=2, kMadeSeeThrough=4 };   // *made
+enum { kMadeTick=1, kMadeChoice=2, kMadeSeeThrough=4 };   // *made
 // in: the rules file; views: the car's widget file (0: not read, no rule of ours then). kPatched: out = the file with
 // ours after the HeaderAndDetail rule (each when the car has its widget) and the <terminalUI> rule changed (when it is
 // as expected). kAlready: it has ours (read back through the link). kNothing: none of it can be done on this car, the
@@ -306,10 +340,12 @@ inline Result patch(const unsigned char* in,size_t n,const unsigned char* views,
     *made=0;
     if(!n||!next(p,end,top)||top.field!=1||top.wire!=2||p!=end)return kNotUnderstood;
     const unsigned char* q=top.data;const unsigned char* const qe=q+top.len;
-    Field rule=Field(),base=Field(),page=Field();bool haveBase=false,havePage=false,understood=true;
+    Field rule=Field(),base=Field(),plain=Field(),page=Field();bool haveBase=false,havePlain=false,havePage=false,understood=true;
     while(q<qe){
         if(!next(q,qe,rule)||rule.field!=1||rule.wire!=2)return kNotUnderstood;
         if(listRule(rule.data,rule.len,kChoiceHint,&understood))*made|=kMadeChoice;
+        if(listRule(rule.data,rule.len,kTickHint,&understood))*made|=kMadeTick;
+        if(!havePlain&&listRule(rule.data,rule.len,"",&understood)){plain=rule;havePlain=true;}
         if(!haveBase&&listRule(rule.data,rule.len,kBaseHint,&understood)){base=rule;haveBase=true;}
         if(!havePage&&ruleFor("terminalUI",rule.data,rule.len,"",&understood)){page=rule;havePage=true;}
         if(!understood)return kNotUnderstood;
@@ -320,19 +356,25 @@ inline Result patch(const unsigned char* in,size_t n,const unsigned char* views,
     Buf ours,rules;bufInit(ours);bufInit(rules);
     int boxes=0;
     const bool choice=hasWidget(views,viewsLen,kChoiceWidget);
+    Tick t;Buf ticked;bufInit(ticked);
+    // the ticked row only when the car's plain list is that widget and has its values as expected
+    const bool tick=havePlain&&tickProps(views,viewsLen,&t)&&derive(plain,kTickHint,0,ticked,&t);
     const bool see=unblocked&&havePage&&seeThroughPage(page.data,page.len,ours,0,0,&boxes,unblocked)&&boxes==kPageBoxes&&!ours.bad;
     bool ok=true;
     for(q=top.data;q<qe;){
         next(q,qe,rule);
         if(see&&rule.raw==page.raw)putBytes(rules,1,ours.d,ours.n);
         else put(rules,rule.raw,rule.rawLen);
-        if(rule.raw==base.raw)ok=!choice||derive(base,kChoiceHint,kChoiceWidget,rules);
+        if(rule.raw==base.raw){
+            if(tick)put(rules,ticked.d,ticked.n);
+            ok=!choice||derive(base,kChoiceHint,kChoiceWidget,rules);
+        }
     }
     putBytes(out,1,rules.d,rules.n);
     ok=ok&&!rules.bad&&!out.bad;
-    bufFree(ours);bufFree(rules);
+    bufFree(ours);bufFree(rules);bufFree(ticked);
     if(!ok)return kNotUnderstood;
-    *made=(choice?kMadeChoice:0)|(see?kMadeSeeThrough:0);
+    *made=(tick?kMadeTick:0)|(choice?kMadeChoice:0)|(see?kMadeSeeThrough:0);
     return *made?kPatched:kNothing;
 }
 

@@ -128,6 +128,32 @@ int main(int argc,char** argv) {
         check("tick pictures: no file",!tickPictures(0,0,"tick2d",&on,&off));
         check("tick pictures: cut short",!tickPictures(d,v.size()-3,"same2d",&on,&off));
     }
+    {   // the ticked row: the plain list's rule with two properties, their numbers by their place in the widget
+        struct W { static std::string val(unsigned id,unsigned kind) { return field(2,num(1,id)+(kind==7?std::string("\x3d\0\0\0\x3f",5):num(kind,0))); }
+                   static std::string plainWidget(int count,unsigned yKind) {
+                       std::string s;
+                       for(int i=count-1;i>=0;--i)s+=val(1000+2*i,i==13?7:i==14?yKind:6);
+                       return s; } };
+        const std::string names=field(1,kChoiceWidget)+field(1,kPlainWidget);
+        const std::string good=names+field(2,field(3,"x"))+field(2,field(2,W::plainWidget(83,7)));
+        const std::string fewer=names+field(2,field(3,"x"))+field(2,field(2,W::plainWidget(82,7)));
+        const std::string kind=names+field(2,field(3,"x"))+field(2,field(2,W::plainWidget(83,6)));
+        Tick t;t.margin=t.y=0;
+        check("tick: the 15th and the 77th value",tickProps((const unsigned char*)good.data(),good.size(),&t)&&t.y==1028&&t.margin==1152);
+        check("tick: a value fewer",!tickProps((const unsigned char*)fewer.data(),fewer.size(),&t));
+        check("tick: not a float there",!tickProps((const unsigned char*)kind.data(),kind.size(),&t));
+        check("tick: no file",!tickProps(0,0,&t));
+        std::string o;
+        // the plain rule's widget as it is, then margin 2 and y 0.70
+        const std::string sizes=field(1,"moveable")+field(2,sizeEntry("default",678,true))+field(2,sizeEntry("wide",928,true));
+        const std::string widget=field(1,kPlainWidget)+field(5,sizes)+field(11,num(1,1152)+num(2,2))+field(16,num(1,1028)+std::string("\x15\x33\x33\x33\x3f",5));
+        const std::string ticked=field(1,field(1,"")+field(3,field(2,"defaultList")+field(5,widget))+field(4,"list")+field(5,"")+field(6,"")+field(7,"")+field(8,"Tick")+num(9,0));
+        check("the widget file with the plain list's values: the ticked row too",run(in,o,good)==kPatched&&g_made==7&&o==file(plain+button+base+ticked+choice+ourPage+plain));
+        check("the ticked row, read back: already there",run(o,again,"")==kAlready&&g_made==7);
+        check("fewer values: no ticked row",run(in,o,fewer)==kPatched&&g_made==6);
+        const std::string otherPlain=field(1,rule("list","","someotherlist2d",true));
+        check("the plain rule is another widget: no ticked row",run(file(otherPlain+button+base+bmwPage),o,good)==kPatched&&g_made==6);
+    }
     {   // the layer widget's LayerUnblocked, by its place among the widget's values
         struct W { static std::string val(unsigned id) { return field(2,num(1,id)+num(2,0)+num(6,0)); }
                    static std::string layer(unsigned base,bool gap,int more) {
@@ -159,7 +185,8 @@ int main(int argc,char** argv) {
             check("the car's widgets: the layer's unblocked property",g_unblocked!=0);
             printf("LayerUnblocked %u\n",g_unblocked);
         }
-        check("the car's file: patched, both",run(real,out,views)==kPatched&&g_made==6);
+        const unsigned all=argc>2?7u:6u;   // the ticked row needs the widget file
+        check("the car's file: patched, all of ours",run(real,out,views)==kPatched&&g_made==all);
         check("the car's file: our page is see-through",hasSeeThrough((const unsigned char*)out.data(),out.size(),g_unblocked)&&!hasSeeThrough((const unsigned char*)real.data(),real.size(),g_unblocked));
         // rule by rule: ours come after the base rule, one of the car's is changed (our page's), the others are its bytes
         const unsigned char *a=(const unsigned char*)real.data(),*b=(const unsigned char*)out.data();
@@ -169,11 +196,11 @@ int main(int argc,char** argv) {
             const unsigned char *pa=ta.data,*pb=tb.data;
             while(ok&&pb<tb.data+tb.len){
                 ok=next(pb,tb.data+tb.len,rb);
-                if(listRule(rb.data,rb.len,kChoiceHint,&ok)){++added;continue;}
+                if(listRule(rb.data,rb.len,kChoiceHint,&ok)||listRule(rb.data,rb.len,kTickHint,&ok)){++added;continue;}
                 ok=ok&&pa<ta.data+ta.len&&next(pa,ta.data+ta.len,ra);
                 if(ok&&(ra.rawLen!=rb.rawLen||memcmp(ra.raw,rb.raw,ra.rawLen))){++changed;pageOnly=pageOnly&&ruleFor("terminalUI",rb.data,rb.len,"",&ok);}
             }
-            check("the car's file: one rule more, only our page's changed",ok&&pa==ta.data+ta.len&&added==1&&changed==1&&pageOnly);
+            check("the car's file: our rules more, only our page's changed",ok&&pa==ta.data+ta.len&&added==(argc>2?2:1)&&changed==1&&pageOnly);
         }else check("the car's file: one message",false);
         check("the car's file: patched again is already there",run(out,again)==kAlready);
         if(argc>2){

@@ -20,6 +20,8 @@ Settings > About shows it for each slot.
 - "Always resume playback when displaying the image" is off by default (its file is now `resume-back`, there when
   ticked; a ticked box of before has to be ticked again): host.
 - A selection page (the overlay's, the driver side's, ...) stays after a choice; BACK leaves it: not tried.
+- The device lists' checkboxes stand where iDrive's own checkbox rows have theirs again: the two settings for that are
+  read from the car's widget file, as the other numbers. Emulator.
 - A long BACK (or the menu entry) shows CarPlay / Android Auto at once again: the second in which the picture stays
   behind iDrive's window is only for a popup that leaves; the 150 ms wait before a key goes to iDrive is out: emulator.
 - Settings: no widget setting of ours in the lists any more: those have other numbers on other software, and the rows
