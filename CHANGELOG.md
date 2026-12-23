@@ -20,6 +20,8 @@ Settings > About shows it for each slot.
 - "Always resume playback when displaying the image" is off by default (its file is now `resume-back`, there when
   ticked; a ticked box of before has to be ticked again): host.
 - A selection page (the overlay's, the driver side's, ...) stays after a choice; BACK leaves it: not tried.
+- Installer: Uninstall removes a package from before the boot service at once (its loader reads no queued request:
+  it said queued, and after a restart nothing had happened; discussion 249). Over SSH only: installer test.
 - The device lists' checkboxes stand where iDrive's own checkbox rows have theirs again: the two settings for that are
   read from the car's widget file, as the other numbers. Emulator.
 - A long BACK (or the menu entry) shows CarPlay / Android Auto at once again: the second in which the picture stays
