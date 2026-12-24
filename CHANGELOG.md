@@ -15,7 +15,13 @@ Settings > About shows it for each slot.
   short is in knob.log: host.
 - CarPlay's route guidance (Apple Maps, Google Maps, AMap; not Waze): on a long route the cluster's and HUD's arrows ended
   at the 65th turn till the next route, the lanes at the 17th junction with lanes. We had 64 and 16 places and the iPhone
-  numbers them over the whole route; now the places are used again (found by BugTan and logisk, issue 249): host.
+  numbers them over the whole route; now there are 512 of each, used again after that, and a route's end empties them.
+  A turn the iPhone names before it has sent it shows no arrow until it comes, then at once (it was a straight arrow, or
+  the last route's turn); a turn's message without its type no longer takes its street and angle away (found by BugTan
+  and logisk, issue 249): host.
+- Settings > Connections: the names of phones and USB devices in Chinese, Cyrillic, ... were "??" in iDrive's lists (the
+  web page had them right); now as iDrive's own Bluetooth page shows them, an emoji as a space (BugTan, issue 249): host,
+  emulator.
 - Logs: the installer's "Save logs" takes every session's log, not the last two. New in them: how often our last answer
   was sent again when the iPhone ends a session; how strong the iPhone is heard, the rate we send at and failed
   transfers (wifi.log, RTL8812BU sticks): host.
