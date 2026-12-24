@@ -251,6 +251,8 @@ const char* const kGuidanceFlag = "/var/opt/hmi/data/rw/NbtAndroidAutoRT/guidanc
 bool g_guidanceSent = false;
 
 nbt::most::Client g_most;
+volatile int g_linkChanged = 0;                      // the MOST network went away or came back (DSI thread)
+void onLink(nbt::most::LinkState, void*) { g_linkChanged = 1; }
 
 // ---- own commands vs. the iDrive navigation's ----------------------------------------------------------------------
 struct Pending { uint16_t fkt; uint8_t inst0, inst1; long long t; bool used; };
@@ -1822,7 +1824,7 @@ int main(int argc, char** argv) {
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
     signal(SIGTERM, onSignal); signal(SIGINT, onSignal); signal(SIGPIPE, SIG_IGN);
-    if (!g_most.setTap(&onMsg, NULL) || !g_most.start("NBTPROJ_CLUSTER")) return 3;
+    if (!g_most.setTap(&onMsg, NULL) || !g_most.addLinkListener(&onLink, NULL) || !g_most.start("NBTPROJ_CLUSTER")) return 3;
     for (int w = 0; w < 50 && g_most.state() != nbt::most::kUp && !g_stop; ++w) usleep(100000);
     if (g_most.state() != nbt::most::kUp) { printf("[cluster] MOST link not up\n"); return 3; }
     printf("[cluster] v2 up, own device 0x%04X\n", g_most.deviceId());
@@ -2018,6 +2020,7 @@ int main(int argc, char** argv) {
     // BMW's own shapes: the view kind drawn (gv::kFar ...), the HUD's guiding step sent, when the destination was reached,
     // the 6WA's arrow and lane pairs' shown buffers
     int drawnKind = gv::kFar, hudStep = 0; long long arrivedAt = 0; unsigned curDec = 0, curLane = 0;
+    long long linkAt = 0; g_linkChanged = 0;   // the network's last change; the start's own left out
     while (!g_stop && (!seconds || nowMs() - t0 < seconds * 1000LL)) {
         const long long t = nowMs();
         Nav n;
@@ -2095,6 +2098,14 @@ int main(int argc, char** argv) {
         if (g_bmwResults != lastBmw) { if (!bmw || shown) printf("[cluster] iDrive navigation draws: yielding\n"); lastBmw = g_bmwResults; }
         const bool want = !bmw && fresh && (n.status == 1 || n.status == 3) && (demo || liveDemo || aaRunning()) &&
                           access(kNavOff, F_OK) != 0;
+        // the MOST network went away and came back (ignition off, engine start; the head unit stays on): the KOMBI hides
+        // every area and empties it then (16E6 0x801709CC) and waits for its navigation to draw anew: everything drawn
+        // again 3 s after the last change (the KOMBI sends its own data again within 1 s: car log 2026-12-18)
+        if (g_linkChanged) { g_linkChanged = 0; linkAt = t; }
+        if (want && linkAt && t - linkAt >= 3000) {
+            printf("%9.3f [cluster] the MOST network was away: everything drawn again\n", t / 1000.0);
+            linkAt = 0; shown = false;
+        }
         if (g_hudProbe) {   // asked at the start, 3 s and 10 s later; an answer: the mirror on, everything drawn again
             static int asked = 0; static long long next = 0;
             if (g_hudFound) {

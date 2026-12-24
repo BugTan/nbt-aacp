@@ -6,6 +6,9 @@ Settings > About shows it for each slot.
 
 ## Unreleased (fork valinet/nbt-android-auto)
 
+- Cluster and HUD: when the car's network restarted while guiding (ignition off for a moment, the head unit still on),
+  the 6WB's cluster empties itself and we went on sending changes only, so the arrow and street stayed away till the
+  route ended. Everything is drawn again 3 s after the network is back, on a 6WA too: host, not tried in the car.
 - Android Auto with the phone also on the car's Bluetooth telephone: iDrive's call screen no longer shows for a few
   seconds when a call starts, Android Auto's picture stays in front while its page is brought back under it: host (the
   decision only), not tried in the car.
