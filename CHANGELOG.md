@@ -6,15 +6,23 @@ Settings > About shows it for each slot.
 
 ## Unreleased (fork valinet/nbt-android-auto)
 
+- Wireless CarPlay ended by itself while driving (car log, 2026-12-24): the iPhone ends a session when its keep-alive has
+  no answer for 10 s, and a lost packet of ours went out again only after 1.5, 4.5 and 10.5 s. Now after 0.3, 0.9, 2.1,
+  4.5 and 9.3 s; a lost knob turn or swipe is no longer stuck for 1.5 s either. Wireless Android Auto uses the same: host.
+- Waze's arrows: 490 m shown as 90 or 200 as 0 till the turn (logisk, discussion 102). On a card with "and then" under
+  it, a letter down there that stands between two digits cut the number in two: host, with the car's own picture.
+- Controller touchpad: a swipe left or right counts from 600 units on, not 900 (short ones did nothing); one still too
+  short is in knob.log: host.
+- Logs: the installer's "Save logs" takes every session's log, not the last two. New in them: how often our last answer
+  was sent again when the iPhone ends a session; how strong the iPhone is heard, the rate we send at and failed
+  transfers (wifi.log, RTL8812BU sticks): host.
 - iDrive's popups over the phone's picture (Comfort / Sport) and the way back from them: the window server draws them at
   the pace of our pictures, and pictures plus repeats came at 62 a second where the display does 60, so its queue filled
-  up and it stalled for up to 77 ms (car log). Now an even 59 a second: host, not tried in the car.
-- Waze's arrows: when the distance on the card loses its first digit (490 m, then 70, till the turn; logisk, discussion
-  102), the card's picture is kept as `snapshots/alt-16.pgm` and up (at most 8), to find out why; the distance itself
-  is as before. Icons and letters not known have 8 pictures each too: host.
+  up and it stalled for up to 77 ms (car log). Now an even 59 a second: car (2026-12-24, 56 a second, no stall over 10 ms).
 - Cluster and HUD: when the car's network restarted while guiding (ignition off for a moment, the head unit still on),
   the 6WB's cluster empties itself and we went on sending changes only, so the arrow and street stayed away till the
   route ended. Everything is drawn again 3 s after the network is back, on a 6WA too: host, not tried in the car.
+  (a3f12f5d waited for a sign the car never gives and did nothing: car log, 2026-12-24.)
 - Android Auto with the phone also on the car's Bluetooth telephone: iDrive's call screen no longer shows for a few
   seconds when a call starts, Android Auto's picture stays in front while its page is brought back under it: host (the
   decision only), not tried in the car.
@@ -169,7 +177,7 @@ switched on.
   clears it: host (the recorded drive W1: every whole "Rerouting" / "Proceed to route" picture read so, the cards
   unchanged).
 - The AltScreen's card with an icon we do not know (Waze's destination flag) is no longer dropped: its distance and
-  street go to the cluster without an arrow, and its picture is kept as `snapshots/alt-NN.pgm` (at most 16) to be
+  street go to the cluster without an arrow, and its picture is kept as `snapshots/alt-NN.pgm` (at most 24) to be
   added as a known icon: host.
 - CarPlay over Wi-Fi: the knob turned fast no longer freezes and ends the session. While the iPhone has more than 4
   messages unanswered, turns are held and added up, then sent as one report when it has caught up (car 2026-12-19:
