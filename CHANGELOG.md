@@ -6,6 +6,9 @@ Settings > About shows it for each slot.
 
 ## Unreleased (fork valinet/nbt-android-auto)
 
+- Wireless CarPlay on an NBT with software of 2012 (NBT_C12341I): its Bluetooth refuses the empty field the iPhone's
+  service was registered with (`ERROR_INVALID_PARAM`); the car's own iAP UUID goes in there then (found by alexwafer,
+  discussion 238). Newer software as before: host, not tried in a car.
 - Cluster and HUD: when the car's network restarted while guiding (ignition off for a moment, the head unit still on),
   the 6WB's cluster empties itself and we went on sending changes only, so the arrow and street stayed away till the
   route ended. Everything is drawn again 3 s after the network is back, on a 6WA too: host, not tried in the car.
