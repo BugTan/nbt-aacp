@@ -277,6 +277,9 @@
       <textIdModel id="6069" textId="299" preinst="false"/>
       <textIdModel id="6070" textId="300" preinst="false"/>
       <textIdModel id="6071" textId="301" preinst="false"/>
+      <textIdModel id="6072" textId="303" preinst="false"/>
+      <textIdModel id="6073" textId="303" preinst="false"/>
+      <textIdModel id="6074" textId="303" preinst="false"/>
       <raBoolModel id="3302"/>
       <raBoolModel id="3305"/>
       <raBoolModel id="789"/>
@@ -362,6 +365,8 @@
         <components>
           <label id="5000" model="6008" text="Use CarPlay / Android Auto over USB with:"><properties><property id="1" value="false"/><property id="2" value="false"/></properties></label>
           <list id="4420" model="4421" action="4422"><properties><property id="6" value="41,*"/></properties></list>
+          <!-- an empty list: this line instead, grey and selectable as iDrive's own "(empty)" rows; shown by the plugin (property 3) -->
+          <label id="5010" model="6072" text="(no entries)"><properties><property id="1" value="false"/><property id="3" value="false"/></properties></label>
           <!-- carplay.500ma: the iPhone is offered 500 mA instead of 1000 (cp_iap2.c), from the next connection -->
           <checkbox id="2600" action="2601" model="2602" text="Limit supplied power for connected device"/>
           <button id="4423" action="4424" model="6010" text="Manage USB devices"/>
@@ -372,6 +377,7 @@
         <components>
           <label id="5002" model="6011" text="Forget the following USB devices:"><properties><property id="1" value="false"/><property id="2" value="false"/></properties></label>
           <list id="4425" model="4426" action="4427"><properties><property id="6" value="41,*"/></properties></list>
+          <label id="5011" model="6073" text="(no entries)"><properties><property id="1" value="false"/><property id="3" value="false"/></properties></label>
           <button id="4428" action="4429" model="6012" text="OK"/>
         </components>
       </hmiState>
@@ -380,6 +386,7 @@
         <components>
           <label id="5003" model="6013" text="Use CarPlay / Android Auto wirelessly with:"><properties><property id="1" value="false"/><property id="2" value="false"/></properties></label>
           <list id="4430" model="4431" action="4432"><properties><property id="6" value="41,*"/></properties></list>
+          <label id="5012" model="6074" text="(no entries)"><properties><property id="1" value="false"/><property id="3" value="false"/></properties></label>
           <button id="4433" action="4434" model="6015" text="Manage Bluetooth devices"/>
         </components>
       </hmiState>

@@ -349,6 +349,9 @@ const unsigned kListenAction=703, kListenModel=791, kResetYes=731, kResetNo=732,
 const unsigned kUsbList=4420, kUsbListModel=4421, kUsbListAction=4422;
 const unsigned kForgetList=4425, kForgetListModel=4426, kForgetListAction=4427, kForgetOk=4429;
 const unsigned kBtList=4430, kBtListModel=4431, kBtListAction=4432;
+// the line under a device list that has no rows, and its text model (the web page shows it by that)
+const unsigned kUsbEmpty=5010, kForgetEmpty=5011, kBtEmpty=5012, kUsbEmptyModel=6072, kForgetEmptyModel=6073, kBtEmptyModel=6074;
+const char* const kNoEntries="(no entries)";
 const unsigned kManageBtAction=4434, kManageBtEvent=4440, kManageBtEvents=10;
 // --- what a control does, for both
 static inline bool boxTicked(int i) { return flagSet(kBoxes[i].flag)==kBoxes[i].tickedWhenSet; }

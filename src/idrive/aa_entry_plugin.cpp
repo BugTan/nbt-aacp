@@ -1188,6 +1188,14 @@ public:
         app->updateModel(choiceListModel(ch),t);
     }
     // a device list: per row the tick (iDrive's checkbox picture) and the device
+    // the grey "(no entries)" line of a device list: on the screen only while the list has no rows, and then in the
+    // list's place (car 2026-12-24: the empty list kept a row's height free above the line)
+    void emptyLine(unsigned list,unsigned label,bool show) {
+        static bmw::Parcel* yes=new bmw::Parcel(true);
+        static bmw::Parcel* no=new bmw::Parcel(false);
+        app->setProperty(list,kPropVisible,show?*no:*yes);
+        app->setProperty(label,kPropVisible,show?*yes:*no);
+    }
     void tickTable(unsigned model,const bool* on,const char text[][96],int n) {
         bmw::Map<unsigned,bmw::Variant>* m=new bmw::Map<unsigned,bmw::Variant>[2];
         for(unsigned r=0;r<(unsigned)n;++r){
@@ -1218,6 +1226,7 @@ public:
         unsigned& shown=forget?shownForget:shownUsb;
         if(!force&&h==shown)return;
         tickTable(forget?kForgetListModel:kUsbListModel,on,text,n);
+        emptyLine(forget?kForgetList:kUsbList,forget?kForgetEmpty:kUsbEmpty,n==0);
         shown=h;
         plog(forget?"manage usb devices: rows":"usb devices: rows",n);
     }
@@ -1237,6 +1246,7 @@ public:
         }
         if(!force&&h==shownBt)return;
         tickTable(kBtListModel,on,text,n);
+        emptyLine(kBtList,kBtEmpty,n==0);
         shownBt=h;
         plog("wireless devices: rows",n);
     }
