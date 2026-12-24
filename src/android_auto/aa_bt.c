@@ -133,6 +133,7 @@ static struct prep {
 static char g_said_iap[48] = "-", g_said_aa[48] = "-";   /* the last answer to a renewal that was logged */
 static long long g_iap_call_at, g_aa_call_at, g_aa_ok_at;
 static char g_iap_address[64];            /* the phone g_iap_call is for */
+static char g_aa_hex[13];                 /* the phone aa_accept() connected, as 12 hex digits; "" = not understood */
 static char g_request[64];                /* a phone's request while the programs change over: its address, */
 static long long g_request_at;            /* and since when */
 static long long g_list_next, g_list_sent, g_reg_next, g_reclaim_next;
@@ -766,6 +767,8 @@ static int aa_accept(const char* address)
     }
     g_aa_call = gcf_call("BSS_USPP_Connect instance='" AA_BT_INSTANCE "' address='%s' uuid='" AA_BT_UUID "'", address);
     g_aa_call_at = now;
+    if (nbt_bt_hex(address[0] == '0' && (address[1] == 'x' || address[1] == 'X') ? address + 2 : address, g_aa_hex))
+        g_aa_hex[0] = '\0';   /* not understood: its session is not ended by its tick (aa_bt_allowed) */
     g_request[0] = '\0';
     pthread_mutex_unlock(&g_m);
     puts("AA_BT_SERVICE_REQUEST service=" AA_BT_SERVICE);
@@ -811,11 +814,17 @@ static void service_request(const char* buf)
     puts("AA_BT_SERVICE_REQUEST_HELD no program waits for a phone");
 }
 
+/* The second line: whose phone, as its tick's file has it (nbt_devices.h): native_service ends the session when the
+ * phone is unticked in Settings > Connections > Wireless (owner 2026-12-24: CarPlay ended then, Android Auto went on). */
 static void phone_file(void)
 {
     FILE* f = fopen(AA_BT_PHONE_FILE, "w");
+    char hex[13];
+    pthread_mutex_lock(&g_m);
+    memcpy(hex, g_aa_hex, sizeof(hex));
+    pthread_mutex_unlock(&g_m);
     if (f) {
-        fputs("1\n", f);   /* its time: native_service gives the phone 90 s from it */
+        fprintf(f, "1\n%s\n", hex);   /* its time: native_service gives the phone 90 s from it */
         fclose(f);
     } else
         printf("AA_BT_PHONE_FILE_FAILED errno=%d\n", errno);
