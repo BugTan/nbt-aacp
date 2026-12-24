@@ -13,6 +13,9 @@ Settings > About shows it for each slot.
   it, a letter down there that stands between two digits cut the number in two: host, with the car's own picture.
 - Controller touchpad: a swipe left or right counts from 600 units on, not 900 (short ones did nothing); one still too
   short is in knob.log: host.
+- CarPlay's route guidance (Apple Maps, Google Maps, AMap; not Waze): on a long route the cluster's and HUD's arrows ended
+  at the 65th turn till the next route, the lanes at the 17th junction with lanes. We had 64 and 16 places and the iPhone
+  numbers them over the whole route; now the places are used again (found by BugTan and logisk, issue 249): host.
 - Logs: the installer's "Save logs" takes every session's log, not the last two. New in them: how often our last answer
   was sent again when the iPhone ends a session; how strong the iPhone is heard, the rate we send at and failed
   transfers (wifi.log, RTL8812BU sticks): host.

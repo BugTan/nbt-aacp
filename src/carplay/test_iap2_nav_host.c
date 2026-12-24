@@ -7,7 +7,8 @@
  * The off-ramps 8 / 22 / 23 become Android Auto's off-ramps (21 left, 22 right), not on-ramps; a U-turn turns to the
  * driving side's (5202's 8: 1 = left-hand traffic), whatever its angle's sign; a ring in left-hand traffic is clockwise
  * (32) with nav.state's angle 180 + the iPhone's, and keeps its other roads. Right-hand traffic without the driving side
- * stays as it was. A slot used again by a later manoeuvre forgets the old one's angle and side.
+ * stays as it was. A slot used again by a later manoeuvre forgets the old one's angle and side. The indices of manoeuvres
+ * and lane pictures count up over the whole route, past the slots there are (issue 249, BugTan: no arrows from 64 on).
  */
 #define NAV_STATE "/tmp/nbt-tests/iap2_nav.state"
 #include "cp_iap2.c"
@@ -55,19 +56,13 @@ static int g_fresh = 1;   /* 0: the next manoeuvre goes into the slot as the las
 static void add(unsigned id, const unsigned char* d, unsigned n) { g_len = prm(g_msg, g_len, id, d, n); }
 static void add16(unsigned id, int v) { unsigned char b[2]; put16(b, (unsigned)v & 0xffff); add(id, b, 2); }
 
-/* one 5202 (index 0; no angle / side when NONE), then a 5201 guiding to it; nav.state's line key= */
+/* one 5202 (no angle / side when NONE) */
 #define NONE 9999
-static void check(const char* what, int type, int angle, int side, const char* key, const char* want)
+static void turn(int index, int type, int angle, int side)
 {
-    unsigned char b[4] = {1, 0, 0, 0};
-    char got[512] = "", line[128];
-    FILE* f;
-    if (g_fresh)
-        memset(&g_man, 0, sizeof(g_man));   /* a fresh route */
-    g_fresh = 1;
+    unsigned char b[1] = {(unsigned char)type};
     g_len = 0;
-    add16(1, 0);
-    b[0] = (unsigned char)type;
+    add16(1, index);
     add(3, b, 1);
     if (angle != NONE)
         add16(11, angle);
@@ -78,13 +73,43 @@ static void check(const char* what, int type, int angle, int side, const char* k
     add16(10, -90);   /* the junction's other roads */
     add16(10, 90);
     manoeuvre(g_msg, g_len);
+}
+
+/* a 5201 guiding to cur, then next, with this lane picture */
+static void guide(int cur, int next, int lane)
+{
+    unsigned char b[4] = {1, 0, 0, 0};
     g_len = 0;
-    b[0] = 1;
     add(1, b, 1);
+    add(18, b, 1);
     put32(b, 300);
     add(10, b, 4);
-    add16(13, 0);
+    put16(b, (unsigned)cur);
+    put16(b + 2, (unsigned)next);
+    add(13, b, 4);
+    add16(16, lane);
     route_guidance(g_msg, g_len);
+}
+
+/* a 5204: one lane, to be taken, at this angle */
+static void lane(int index, int angle)
+{
+    static const unsigned char take[1] = {2};
+    unsigned char g[16], b[2];
+    unsigned n = prm(g, 0, 1, take, 1);
+    put16(b, (unsigned)angle & 0xffff);
+    n = prm(g, n, 3, b, 2);
+    g_len = 0;
+    add16(1, index);
+    add(2, g, n);
+    lane_guidance(g_msg, g_len);
+}
+
+/* nav.state's line key= */
+static void expect(const char* what, const char* key, const char* want)
+{
+    char got[512] = "", line[128];
+    FILE* f;
     if ((f = fopen(NAV_STATE, "r")) != 0) {
         while (fgets(line, sizeof(line), f))
             if (!strncmp(line, key, strlen(key)) && line[strlen(key)] == '=')
@@ -99,8 +124,22 @@ static void check(const char* what, int type, int angle, int side, const char* k
     }
 }
 
+/* a manoeuvre and the guidance to it */
+static void check(const char* what, int type, int angle, int side, const char* key, const char* want)
+{
+    if (g_fresh)
+        memset(&g_man, 0, sizeof(g_man));   /* a fresh route */
+    g_fresh = 1;
+    turn(0, type, angle, side);
+    guide(0, 1, 0);
+    expect(what, key, want);
+}
+
 int main(void)
 {
+    static const int far[] = {63, 64, 65, 200, 65535};
+    unsigned i;
+    char what[80];
     /* right-hand traffic as before: U-turn left, rings counter-clockwise (180 - angle), with their other roads */
     check("U-turn, right-hand traffic", 4, -180, 0, "type", "11");
     check("U-turn, no angle, no side", 4, NONE, NONE, "type", "11");
@@ -136,6 +175,38 @@ int main(void)
     check("ring exit to the left", 28, -90, 1, "type", "32");
     g_fresh = 0;
     check("off-ramp (8) in a used slot", 8, NONE, NONE, "type", "22");
+    /* a long route: 8 manoeuvres and lane pictures ahead, as the iPhone sends them */
+    for (i = 0; i < 300; ++i) {
+        turn((int)i + 7, i % 2 ? 1 : 2, 90, NONE);
+        lane((int)i + 7, i % 2 ? -90 : 90);
+        if (i < 7)
+            continue;
+        guide((int)i, (int)i + 1, (int)i);
+        if (i == 15 || i == 16 || i == 63 || i == 64 || i == 299) {
+            snprintf(what, sizeof(what), "long route, manoeuvre %u", i);
+            expect(what, "status", "1");
+            expect(what, "type", i % 2 ? "8" : "7");
+            expect(what, "type2", i % 2 ? "7" : "8");
+            expect(what, "lanes", i % 2 ? "5h" : "4h");
+        }
+    }
+    for (i = 0; i < sizeof(far) / sizeof(far[0]); ++i) {
+        snprintf(what, sizeof(what), "manoeuvre %d", far[i]);
+        turn(far[i], 1, -90, NONE);
+        guide(far[i], far[i] - 1, 0);
+        expect(what, "status", "1");
+        expect(what, "type", "7");
+    }
+    /* named before it came: still guiding, but not with the turn 64 before it, nor its lanes */
+    turn(100, 1, -90, NONE);
+    lane(100, -90);
+    guide(164, 165, 116);
+    expect("a manoeuvre not here yet", "status", "1");
+    expect("a manoeuvre not here yet", "type", "0");
+    expect("the one after it not here yet", "type2", "-1");
+    expect("its lanes not here yet", "lanes", "");
+    lane(116, 90);
+    expect("its lanes come", "lanes", "5h");
     printf("%d checks, %s\n", g_checks, g_failed ? "FAILED" : "all passed");
     return g_failed;
 }

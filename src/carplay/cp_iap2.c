@@ -978,11 +978,14 @@ static int np_text(const unsigned char* g, unsigned len, unsigned id, char* out,
  * (90 right, 180 straight on, 270 left), so 180 - the iPhone's; 180 + it on a clockwise ring (cluster_arrows.hpp).
  * 5202's 8 is the driving side, 0 right-hand and 1 left-hand traffic (luka-dev/mib2q-carplay-rgi's TLV list and
  * cerary/mini-entrynav2-carplay-hud's iap2_rgd.h, both from iOS; not in our logs, which never dumped a 5202); apps that
- * do not set it leave it out, then right-hand traffic as before. */
+ * do not set it leave it out, then right-hand traffic as before. The indices of manoeuvres and lane pictures count up
+ * over the whole route (issue 249, BugTan: past 63); 8 of each come ahead, as the identification asks, so the slots go
+ * round. */
 #ifndef NAV_STATE
 #define NAV_STATE "/fs/ram3/nbt-aa-native/nav.state"
 #endif
-static struct {
+static struct man {
+    unsigned index;
     int type, angle, has_angle, lht;   /* lht: 5202's driving side says left-hand traffic */
     char road[124];
     char exits[36];   /* the junction's other roads, as nav.state's exits= */
@@ -994,7 +997,10 @@ static struct {
     char dist_text[16];
 } g_rg;
 
-static char g_lanes[16][40];   /* per lane picture: "4h,1o,1o" as nbt_cluster reads it */
+static struct {
+    unsigned index;
+    char text[40];   /* "4h,1o,1o" as nbt_cluster reads it */
+} g_lanes[16];
 /* 1 = on the route, 6 = "proceed to the route" (parked beside the road: the first manoeuvre is already given; car
  * 2026-11-25) */
 #define GUIDING (g_rg.state == 1 || g_rg.state == 6)
@@ -1030,33 +1036,36 @@ static int nav_type(unsigned t, int angle, int lht)
 static void nav_write(void)
 {
     char buf[768];   /* at most about 500: two roads of 123 bytes, lanes, exits, exitno */
-    const int on = GUIDING && g_rg.cur < 64, two = on && g_rg.has_next && g_rg.next < 64;
+    static const struct man none;   /* the iPhone names one it has not sent yet: not the old one in its slot */
+    const struct man *cur = &g_man[g_rg.cur % 64], *next = &g_man[g_rg.next % 64];
+    const unsigned lane = g_rg.lane % 16;
+    const int on = GUIDING, two = on && g_rg.has_next && next->index == g_rg.next;
+    if (cur->index != g_rg.cur)
+        cur = &none;
     /* Do not clobber another source's nav.state (e.g. nbt_decoder's Waze src=screen reader) with status=0
      * when iAP2 itself was not guiding; iOS sends non-guiding 0x5201 updates while Waze runs or starts a route. */
     if (!on && !g_rg.active)
         return;
     g_rg.active = on;
-    const int type = on ? nav_type((unsigned)g_man[g_rg.cur].type, g_man[g_rg.cur].angle, g_man[g_rg.cur].lht) : 0;
+    const int type = on ? nav_type((unsigned)cur->type, cur->angle, cur->lht) : 0;
     const int ring = type == 34 || type == 32;
-    const int raw = on ? g_man[g_rg.cur].type : 0;
+    const int raw = on ? cur->type : 0;
     const int exit_number = raw >= 28 && raw <= 46 ? raw - 27 : 0;
     const int m = snprintf(buf, sizeof(buf),
                            "seq=%u\nstatus=%d\ntype=%d\nangle=%d\nhas_angle=%d\ndist_m=%lld\ndist_text=%s\nunit=%u\nroad=%s\n"
                            "type2=%d\nroad2=%s\nlanes=%s\nexits=%s\nexitno=%d\n",
                            ++g_rg.seq, on, type,
-                           !on ? 0 : type == 32 ? 180 + g_man[g_rg.cur].angle : 180 - g_man[g_rg.cur].angle,
-                           ring && g_man[g_rg.cur].has_angle, g_rg.dist,
-                           g_rg.dist_text, g_rg.unit, on ? g_man[g_rg.cur].road : "",
-                           two ? nav_type((unsigned)g_man[g_rg.next].type, g_man[g_rg.next].angle, g_man[g_rg.next].lht) : -1,
-                           two ? g_man[g_rg.next].road : "",
-                           on && g_rg.lanes_on && g_rg.lane < 16 ? g_lanes[g_rg.lane] : "",
-                           ring ? g_man[g_rg.cur].exits : "", exit_number);
+                           !on ? 0 : type == 32 ? 180 + cur->angle : 180 - cur->angle, ring && cur->has_angle, g_rg.dist,
+                           g_rg.dist_text, g_rg.unit, on ? cur->road : "",
+                           two ? nav_type((unsigned)next->type, next->angle, next->lht) : -1, two ? next->road : "",
+                           on && g_rg.lanes_on && g_lanes[lane].index == g_rg.lane ? g_lanes[lane].text : "",
+                           ring ? cur->exits : "", exit_number);
     static int logged = -1;   /* the manoeuvre the cluster gets, when it changes (discussion 40: wrong arrows on close
                                * turns); no road names */
-    if (on && (int)(g_rg.cur << 8 | (unsigned)g_man[g_rg.cur].type) != logged) {
-        logged = (int)(g_rg.cur << 8 | (unsigned)g_man[g_rg.cur].type);
+    if (on && (int)(g_rg.cur << 8 | (unsigned)cur->type) != logged) {
+        logged = (int)(g_rg.cur << 8 | (unsigned)cur->type);
         say("iap2: manoeuvre %u for the cluster: iPhone type %d -> %d, %lld m; then %d (type %d)", g_rg.cur,
-            g_man[g_rg.cur].type, type, g_rg.dist, two ? (int)g_rg.next : -1, two ? g_man[g_rg.next].type : -1);
+            cur->type, type, g_rg.dist, two ? (int)g_rg.next : -1, two ? next->type : -1);
     }
     const int fd = open(NAV_STATE ".tmp", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (fd < 0)
@@ -1078,8 +1087,12 @@ static void manoeuvre(const unsigned char* p, unsigned n)
 {
     unsigned l, i, at = 0, len = 0;
     const unsigned char* v = prm_find(p, n, 1, &l);
-    if (!v || l < 2 || (i = get16(v)) >= 64)
+    if (!v || l < 2)
         return;
+    const unsigned index = get16(v);
+    if (g_man[i = index % 64].index != index)
+        memset(&g_man[i], 0, sizeof(g_man[i]));
+    g_man[i].index = index;
     g_man[i].angle = g_man[i].has_angle = g_man[i].lht = 0;   /* the slot's last manoeuvre may have had them, this one may not */
     while (at + 4 <= n) {   /* every parameter 10 is another road of the junction; the one we came from is left out */
         const unsigned pl = get16(p + at);
@@ -1109,9 +1122,9 @@ static void manoeuvre(const unsigned char* p, unsigned n)
         np_text(p, n, 2, g_man[i].road, sizeof(g_man[i].road));
     const int t = nav_type((unsigned)g_man[i].type, 0, g_man[i].lht);
     if (g_man[i].type >= 28 && g_man[i].type <= 46 && !g_man[i].has_angle)
-        say("iap2: manoeuvre %u: roundabout exit %d, no angle", i, g_man[i].type - 27);
+        say("iap2: manoeuvre %u: roundabout exit %d, no angle", index, g_man[i].type - 27);
     else if (t == 34 || t == 32)
-        say("iap2: manoeuvre %u: roundabout type %d, exit at %d degrees, others %s", i, g_man[i].type, g_man[i].angle,
+        say("iap2: manoeuvre %u: roundabout type %d, exit at %d degrees, others %s", index, g_man[i].type, g_man[i].angle,
             g_man[i].exits);
 }
 
@@ -1131,27 +1144,29 @@ static void lane_guidance(const unsigned char* p, unsigned n)
         shown++;
         hexdump("iap2: lanes", p, n < 400 ? n : 400);
     }
-    if (!v || l < 2 || (i = get16(v)) >= 16)
+    if (!v || l < 2)
         return;
+    const unsigned index = get16(v);
+    g_lanes[i = index % 16].index = index;
     while (at + 4 <= n) {   /* every parameter 2 is one lane, left to right */
         const unsigned gl = get16(p + at), id = get16(p + at + 2);
         unsigned sl, al;
         const unsigned char *s, *a;
         if (gl < 4 || at + gl > n)
             break;
-        if (id == 2 && len + 6 < sizeof(g_lanes[i])) {
+        if (id == 2 && len + 6 < sizeof(g_lanes[i].text)) {
             const unsigned char* g = p + at + 4;
             const int take = (s = prm_find(g, gl - 4, 1, &sl)) != 0 && sl >= 1 && s[0] != 0;
             a = take ? prm_find(g, gl - 4, 3, &al) : 0;
             if (!a || al < 2)
                 a = prm_find(g, gl - 4, 2, &al);
-            len += (unsigned)snprintf(g_lanes[i] + len, sizeof(g_lanes[i]) - len, "%s%d%c", len ? "," : "",
+            len += (unsigned)snprintf(g_lanes[i].text + len, sizeof(g_lanes[i].text) - len, "%s%d%c", len ? "," : "",
                                       a && al >= 2 ? lane_shape((short)get16(a)) : 1, take ? 'h' : 'o');
         }
         at += gl;
     }
-    g_lanes[i][len] = 0;
-    if (g_rg.lanes_on && g_rg.lane == i)
+    g_lanes[i].text[len] = 0;
+    if (g_rg.lanes_on && g_rg.lane == index)
         nav_write();
 }
 
