@@ -4,7 +4,7 @@ Versions are named after the build date of the installer payload. Since 2026-12-
 GitHub build's name (`2026.12.07.17-b345a1ff`: UTC date, run number, commit) with `+CLEAN` or `+DIRTY`; iDrive's
 Settings > About shows it for each slot.
 
-## Unreleased (fork valinet/nbt-android-auto)
+## 2026.12.24.150
 
 - Wireless CarPlay on an NBT with software of 2012 (NBT_C12341I): its Bluetooth refuses the empty field the iPhone's
   service was registered with (`ERROR_INVALID_PARAM`); the car's own iAP UUID goes in there then (found by alexwafer,
@@ -74,9 +74,9 @@ Settings > About shows it for each slot.
 - A call on iDrive's telephone 2 is seen too (connections `163` / `160`): Android Auto / CarPlay comes back over iDrive's
   call screen, and the phone's music pauses for the call, as with telephone 1: not tried in the car.
 
-### In short: what test/next has that the release 2026.12.14.48 does not
+### In short: what is new since 2026.12.14.48
 
-For testers. One line per change; the entries below this list have the details. After each line: **car** = seen
+One line per change; the entries below this list have the details. After each line: **car** = seen
 working in a car, **host** = tested on a PC only, **simulated** = drawn by the cluster simulator, which is fitted to
 photos of an F10's 6WB and HUD; neither was driven. Everything marked "off by default" changes nothing until it is
 switched on.
