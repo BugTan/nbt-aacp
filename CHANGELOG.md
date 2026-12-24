@@ -6,6 +6,9 @@ Settings > About shows it for each slot.
 
 ## Unreleased (fork valinet/nbt-android-auto)
 
+- Waze's arrows: when the distance on the card loses its first digit (490 m, then 70, till the turn; logisk, discussion
+  102), the card's picture is kept as `snapshots/alt-16.pgm` and up (at most 8), to find out why; the distance itself
+  is as before. Icons and letters not known have 8 pictures each too: host.
 - Cluster and HUD: when the car's network restarted while guiding (ignition off for a moment, the head unit still on),
   the 6WB's cluster empties itself and we went on sending changes only, so the arrow and street stayed away till the
   route ended. Everything is drawn again 3 s after the network is back, on a 6WA too: host, not tried in the car.
