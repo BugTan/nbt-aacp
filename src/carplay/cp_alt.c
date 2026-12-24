@@ -167,8 +167,6 @@ struct reader {
     unsigned long long frames, decoded, read, read_us;
 };
 
-static void alt_keep(const AVFrame* f, const char* what, int i);
-
 static void tick(struct reader* rd)
 {
     const long long now = ms_now();
@@ -189,7 +187,6 @@ static void tick(struct reader* rd)
     if (rd->on && waiting && !waiting_said)
         say("altscreen: no card but '%s': %s", ac.words, g_pub.have_shown && g_pub.shown.status == 1 ? "the last card kept" : "no card to keep");
     waiting_said = waiting;
-    const struct ac_result was = g_pub.shown, *r = &g_pub.shown;
     if (rd->on && alt_pub_tick(&g_pub, now, iap2_nav_active())) {
         nav_write(&g_pub.shown);
         if (g_pub.shown.status)
@@ -198,11 +195,6 @@ static void tick(struct reader* rd)
                 g_pub.shown.lanes[0] ? g_pub.shown.lanes : "-", (int)strlen(g_pub.shown.road));
         else
             say("altscreen: no card");
-        /* the same card 100 m or more nearer at once: its first digit was not read (490 m, then 70, till the turn: the
-         * F10, 2026-12-23; why is not known). pic is the picture read, a newer one or none */
-        if (r->status == 1 && was.status == 1 && r->type == was.type && !strcmp(r->road, was.road) && r->unit != 3 &&
-            r->dist_m < 100 && was.dist_m - r->dist_m >= 100 && rd->pic->height == ALT_H)
-            alt_keep(rd->pic, "the distance's first digit", 16);
     }
 }
 
@@ -270,24 +262,23 @@ static void config(struct reader* rd, const unsigned char* b, unsigned n)
 #define ALT_SAME_LEVEL 24
 #define ALT_SAME_COUNT 6
 /* a card whose icon (Waze's destination flag, ...: owner 2026-12-19) or a letter of whose street the reader does not
- * know: its picture's luma as snapshots/alt-NN.pgm (1280 x 200, 256 KB) in nbt_decoder's folder, the first free NN of
- * its kind's 8 (icons from 0, letters from 8, a distance without its first digit from 16: tick), as its sn-NN.pgm, none
- * once they are there: to be brought home and made known (scripts/alt_card_templates.py). An icon or a letter is kept
- * when two readings in a row had it (one alone is a card's animation), once in each run of them */
+ * know: its picture's luma as snapshots/alt-NN.pgm (1280 x 200, 256 KB) in nbt_decoder's folder, the first free NN (the
+ * letters' from 8 on: icons always find room), as its sn-NN.pgm, none once all 24 are there: to be brought home and
+ * made known (scripts/alt_card_templates.py). Kept when two readings in a row had it (one alone is a card's animation),
+ * once in each run of them */
 #ifndef ALT_KEEP_DIR
 #define ALT_KEEP_DIR "/var/opt/hmi/data/rw/NbtAndroidAutoRT/snapshots"   /* nbt_decoder.c's RT_DIR "/snapshots" */
 #endif
 static void alt_keep(const AVFrame* f, const char* what, int i)
 {
     char path[sizeof(ALT_KEEP_DIR) + 16];
-    const int end = i + 8;
     mkdir(ALT_KEEP_DIR, 0755);
     do
         snprintf(path, sizeof(path), ALT_KEEP_DIR "/alt-%02d.pgm", i);
-    while (access(path, F_OK) == 0 && ++i < end);
-    FILE* out = i < end ? fopen(path, "wb") : 0;
+    while (access(path, F_OK) == 0 && ++i < 24);
+    FILE* out = i < 24 ? fopen(path, "wb") : 0;
     if (!out) {
-        say("altscreen: %s not known, its picture NOT kept (%s)", what, i < end ? "cannot write" : "8 kept already");
+        say("altscreen: %s not known, its picture NOT kept (%s)", what, i < 24 ? "cannot write" : "24 kept already");
         return;
     }
     fprintf(out, "P5 %d %d 255\n", ALT_W, ALT_H);
