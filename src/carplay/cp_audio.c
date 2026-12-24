@@ -1514,10 +1514,11 @@ static int car_source(void);
 
 /* input_multich_0 is shared with Music Collection (HDD) / CD / USB and io-amp only plays the first client to open it.
  * Keep it open only while f3 is active or nbt_knob is switching to f3 (OUT_WANT_FLAG), so HDD playback is never muted. */
+static int on_demand(void) { return strcmp(g_main.endpoint, "input_stereo_1") != 0; }   /* f3's inputs */
 static int main_wanted(void)
 {
     int src;
-    if (!g_main.multich)
+    if (!on_demand())
         return 1;
     if (access(OUT_WANT_FLAG, F_OK) == 0)
         return 1;
@@ -1538,7 +1539,7 @@ static void* main_thread(void* arg)
     raise_priority();
     while (!g_audio_stop) {
         const long long now = ms_now();
-        if (g_main.multich && now >= next_want) {
+        if (on_demand() && now >= next_want) {
             const int want = main_wanted();
             next_want = now + 20;
             if (want && !g_main.h && now >= retry_open) {
@@ -1703,8 +1704,8 @@ int audio_start(void)
     }
     snprintf(g_main.endpoint, sizeof(g_main.endpoint), "%s", g_opt.media_out);
     g_main.multich = strstr(g_main.endpoint, "multich") != 0;
-    if (g_main.multich) {
-        flag_clear(OUT_OPEN_FLAG);   /* main_thread opens input_multich_0 on demand for f3 */
+    if (on_demand()) {
+        flag_clear(OUT_OPEN_FLAG);   /* main_thread opens f3's input on demand */
     } else {
         if (out_open(&g_main))
             return -1;

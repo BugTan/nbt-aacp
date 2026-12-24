@@ -601,8 +601,9 @@ int carSource();
 
 // input_multich_0 is shared with Music Collection (HDD) / CD / USB and io-amp only plays the first client to open it.
 // Keep it open only while f3 is active or nbt_knob is switching to f3 (kOutWant), so HDD playback is never muted.
+bool onDemand() { return strcmp(g_main.endpoint, "input_stereo_1") != 0; }   // f3's inputs
 bool mainWanted() {
-    if (!g_main.multich) return true;
+    if (!onDemand()) return true;
     if (access(kOutWant, F_OK) == 0) return true;
     const int src = carSource();
     if (src == (int)g_aaSource) return true;
@@ -618,7 +619,7 @@ void* mainWriter(void*) {
     static int16_t discard[2 * 960];
     while (!g_stop) {
         const long long now = nowMs();
-        if (g_main.multich && now >= nextWant) {
+        if (onDemand() && now >= nextWant) {
             const bool want = mainWanted();
             nextWant = now + 20;
             if (want && !g_main.h && now >= retryOpen) {
@@ -783,8 +784,8 @@ bool start(const char* endpoint) {
     if (g_prio > 60) g_prio = 60;
     snprintf(g_main.endpoint, sizeof(g_main.endpoint), "%s", endpoint);
     g_main.multich = strstr(g_main.endpoint, "multich") != 0;
-    if (g_main.multich) {
-        unlink(kOutOpen);   // mainWriter opens input_multich_0 on demand for f3
+    if (onDemand()) {
+        unlink(kOutOpen);   // mainWriter opens f3's input on demand
     } else {
         if (!openOut(g_main)) return false;
         if (FILE* f = fopen(kOutOpen, "w")) { fprintf(f, "%s\n", g_main.endpoint); fclose(f); }

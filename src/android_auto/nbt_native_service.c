@@ -1477,7 +1477,8 @@ int main(int argc, char** argv)
     if (access("media-jack", F_OK) != 0) {
         const int f6 = audio_source_f6();   /* Compatibility > Audio source (see audio_source_f6) */
         setenv("NBT_SDR_DROP", "2,4", 1); /* services not offered to the phone (see NBT-AAD sdr_builder) */
-        setenv("NBT_AA_MEDIA_OUT", f6 ? "input_stereo_1" : "input_multich_0", 0);
+        /* test: BMW's own media program plays f3 from input_stereo_0; input_multich_0 is silent on NBT_B13322A */
+        setenv("NBT_AA_MEDIA_OUT", f6 ? "input_stereo_1" : "input_stereo_0", 0);
         /* keep channel 8 a GUIDANCE sink (car 2026-11-18: the NBT-AAD SDR builder retypes it to SYSTEM_AUDIO in its
          * Bluetooth audio mode, "nav prompts over Bluetooth"; without Bluetooth audio the phone then spoke the
          * navigation prompts on its own speaker) */
