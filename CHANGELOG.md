@@ -6,6 +6,9 @@ Settings > About shows it for each slot.
 
 ## Unreleased (fork valinet/nbt-android-auto)
 
+- Wireless CarPlay on an NBT with software of 2012 (NBT_C12341I): its Bluetooth refuses the empty field the iPhone's
+  service was registered with (`ERROR_INVALID_PARAM`); the car's own iAP UUID goes in there then (found by alexwafer,
+  discussion 238). Newer software as before: car (alexwafer's, 2026-12-24).
 - Wireless CarPlay ended by itself while driving (car log, 2026-12-24): the iPhone ends a session when its keep-alive has
   no answer for 10 s, and a lost packet of ours went out again only after 1.5, 4.5 and 10.5 s. Now after 0.3, 0.9, 2.1,
   4.5 and 9.3 s; a lost knob turn or swipe is no longer stuck for 1.5 s either. Wireless Android Auto uses the same: host.
