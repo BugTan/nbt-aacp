@@ -252,7 +252,11 @@ bool g_guidanceSent = false;
 
 nbt::most::Client g_most;
 volatile int g_linkChanged = 0;                      // the MOST network went away or came back (DSI thread)
-void onLink(nbt::most::LinkState, void*) { g_linkChanged = 1; }
+void onInfo(uint32_t id, const uint8_t* p, uint32_t len, void*) {   // not the client's link state: that stays up, as the
+    static uint32_t comm = 1;                        // car says 1 and 0, never BMW's 2 (car log 2026-12-24)
+    if (id != nbt::most::kAttrCommState || len < 4 || nbt::most::rdLe32(p) == comm) return;
+    comm = nbt::most::rdLe32(p); g_linkChanged = 1;
+}
 
 // ---- own commands vs. the iDrive navigation's ----------------------------------------------------------------------
 struct Pending { uint16_t fkt; uint8_t inst0, inst1; long long t; bool used; };
@@ -1824,7 +1828,7 @@ int main(int argc, char** argv) {
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
     signal(SIGTERM, onSignal); signal(SIGINT, onSignal); signal(SIGPIPE, SIG_IGN);
-    if (!g_most.setTap(&onMsg, NULL) || !g_most.addLinkListener(&onLink, NULL) || !g_most.start("NBTPROJ_CLUSTER")) return 3;
+    if (!g_most.setTap(&onMsg, NULL) || !g_most.setInfoTap(&onInfo, NULL) || !g_most.start("NBTPROJ_CLUSTER")) return 3;
     for (int w = 0; w < 50 && g_most.state() != nbt::most::kUp && !g_stop; ++w) usleep(100000);
     if (g_most.state() != nbt::most::kUp) { printf("[cluster] MOST link not up\n"); return 3; }
     printf("[cluster] v2 up, own device 0x%04X\n", g_most.deviceId());
