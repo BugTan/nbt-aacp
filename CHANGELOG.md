@@ -6,6 +6,9 @@ Settings > About shows it for each slot.
 
 ## Unreleased (fork valinet/nbt-android-auto)
 
+- iDrive's popups over the phone's picture (Comfort / Sport) and the way back from them: the window server draws them at
+  the pace of our pictures, and pictures plus repeats came at 62 a second where the display does 60, so its queue filled
+  up and it stalled for up to 77 ms (car log). Now an even 59 a second: host, not tried in the car.
 - Waze's arrows: when the distance on the card loses its first digit (490 m, then 70, till the turn; logisk, discussion
   102), the card's picture is kept as `snapshots/alt-16.pgm` and up (at most 8), to find out why; the distance itself
   is as before. Icons and letters not known have 8 pictures each too: host.
